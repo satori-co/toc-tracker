@@ -101,6 +101,9 @@ pub fn build_router(state: Arc<AppState>) -> Router {
         .route("/actors/{handle}/snapshots/{version}", get(get_actor_snapshot_version))
         .route("/actors/{handle}/export", get(export_actor))
         .route("/actors/{handle}/claim", post(claim_actor))
+        .route("/actors/{handle}/claim-link/check", post(check_claim_link))
+        .route("/admin/actors/{handle}/claim-link", post(admin_create_claim_link))
+        .route("/admin/actors/{handle}/unclaim", post(admin_unclaim_actor))
         .route("/actors/{handle}/profile", post(update_actor_profile))
         .route("/actors/{handle}/essay", post(update_actor_essay))
         .route("/actors/{handle}/criteria/{criterion_id}/status", post(update_criterion_status))
@@ -935,13 +938,16 @@ async fn publish_snapshot(
 struct ClaimActorRequest {
     #[allow(dead_code)]
     verified_handle: Option<String>,
+    /// Private claim link token (the `?claim=` value). When valid, it replaces the handle check.
+    #[serde(default)]
+    claim_token: Option<String>,
 }
 
 async fn claim_actor(
     State(state): State<Arc<AppState>>,
     headers: HeaderMap,
     Path(handle): Path<String>,
-    Json(_req): Json<ClaimActorRequest>,
+    Json(req): Json<ClaimActorRequest>,
 ) -> Result<Json<Actor>, (StatusCode, String)> {
     if !state.rate_limiter.check("write_claim", &headers, 10, 600) {
         return Err((StatusCode::TOO_MANY_REQUESTS, "Too many claim attempts. Please wait a few minutes.".into()));
@@ -959,6 +965,12 @@ async fn claim_actor(
 
     if actor.authorship_status != AuthorshipStatus::CommunityDraft && actor.owner_user_id.as_deref() != Some(&user.id) {
         return Err((StatusCode::CONFLICT, "This profile has already been claimed.".into()));
+    }
+
+    // A private claim link stands in for the handle check. Without one, nothing below changes.
+    if let Some(token) = req.claim_token.as_deref().map(str::trim).filter(|t| !t.is_empty()) {
+        let claimed = claim_with_link(&state, &user, actor, token).await?;
+        return Ok(Json(claimed));
     }
 
     // In production (https://), prevent profile hijacking by requiring a verified handle match (or admin).
@@ -1008,6 +1020,244 @@ async fn claim_actor(
         .clone()
         .or_else(|| user.github_handle.clone())
         .or(actor.verified_handle);
+
+    let updated = state.repo.upsert_actor(actor).await.map_err(internal_err)?;
+    Ok(Json(updated))
+}
+
+// ---------------------------------------------------------------------------
+// Private claim links
+// ---------------------------------------------------------------------------
+
+const CLAIM_LINK_DAYS: i64 = 30;
+const CLAIM_LINK_INVALID: &str = "This claim link isn't valid. Check that you copied the whole link.";
+const CLAIM_LINK_WRONG_PAGE: &str = "This claim link is for a different page.";
+const CLAIM_LINK_USED: &str = "This claim link has already been used.";
+const CLAIM_LINK_REPLACED: &str = "This claim link was replaced by a newer one. Use the newest link you were sent.";
+const CLAIM_LINK_EXPIRED: &str = "This claim link has expired.";
+
+/// Why a claim link can or can't be used on a given page. Shared by the check and the claim.
+fn claim_link_problem(
+    link: Option<&crate::repo::ClaimLinkRecord>,
+    actor: &Actor,
+) -> Option<(&'static str, &'static str)> {
+    use crate::repo::ClaimLinkState;
+    let Some(link) = link else {
+        return Some(("invalid", CLAIM_LINK_INVALID));
+    };
+    if link.actor_id != actor.id {
+        return Some(("wrong_page", CLAIM_LINK_WRONG_PAGE));
+    }
+    match link.state(Utc::now()) {
+        ClaimLinkState::Used => Some(("used", CLAIM_LINK_USED)),
+        ClaimLinkState::Replaced => Some(("replaced", CLAIM_LINK_REPLACED)),
+        ClaimLinkState::Expired => Some(("expired", CLAIM_LINK_EXPIRED)),
+        ClaimLinkState::Usable => None,
+    }
+}
+
+async fn claim_with_link(
+    state: &AppState,
+    user: &crate::repo::UserRecord,
+    actor: Actor,
+    token: &str,
+) -> Result<Actor, (StatusCode, String)> {
+    let link = state
+        .repo
+        .get_claim_link_by_hash(&auth::hash_token(token))
+        .await
+        .map_err(internal_err)?;
+    if let Some((code, msg)) = claim_link_problem(link.as_ref(), &actor) {
+        let status = match code {
+            "invalid" | "wrong_page" => StatusCode::FORBIDDEN,
+            _ => StatusCode::GONE,
+        };
+        return Err((status, msg.into()));
+    }
+    let link = link.expect("checked above");
+    if actor.authorship_status != AuthorshipStatus::CommunityDraft {
+        return Err((StatusCode::CONFLICT, "This profile has already been claimed.".into()));
+    }
+
+    let before = crate::repo::PreClaimFields {
+        verified_provider: actor.verified_provider.clone(),
+        verified_handle: actor.verified_handle.clone(),
+        arweave_pubkey: actor.arweave_pubkey.clone(),
+    };
+    let mut claimed = actor;
+    claimed.authorship_status = AuthorshipStatus::Claimed;
+    claimed.owner_user_id = Some(user.id.clone());
+    claimed.arweave_pubkey = Some(user.arweave_pubkey.clone());
+    claimed.verified_provider = Some("claim_link".into());
+    claimed.verified_handle = user.x_handle.clone().or_else(|| user.github_handle.clone());
+
+    let ok = state
+        .repo
+        .redeem_claim_link(&link.id, &user.id, before, &claimed)
+        .await
+        .map_err(internal_err)?;
+    if !ok {
+        // Someone else used the link, or claimed the page, a moment earlier.
+        return Err((StatusCode::GONE, CLAIM_LINK_USED.into()));
+    }
+    Ok(claimed)
+}
+
+#[derive(Deserialize)]
+struct CheckClaimLinkRequest {
+    claim_token: String,
+}
+
+#[derive(Serialize)]
+struct CheckClaimLinkResponse {
+    /// usable | invalid | wrong_page | used | replaced | expired | already_claimed
+    status: &'static str,
+    message: Option<String>,
+}
+
+/// Lets the page say up front whether a link still works, before the person signs in.
+/// Read-only: it never claims or marks anything.
+async fn check_claim_link(
+    State(state): State<Arc<AppState>>,
+    headers: HeaderMap,
+    Path(handle): Path<String>,
+    Json(req): Json<CheckClaimLinkRequest>,
+) -> Result<Json<CheckClaimLinkResponse>, (StatusCode, String)> {
+    if !state.rate_limiter.check("claim_link_check", &headers, 30, 600) {
+        return Err((StatusCode::TOO_MANY_REQUESTS, "Too many attempts. Please wait a few minutes.".into()));
+    }
+    let actor = state
+        .repo
+        .get_actor_by_handle(handle.trim_start_matches('@'))
+        .await
+        .map_err(internal_err)?
+        .ok_or((StatusCode::NOT_FOUND, "Actor not found".into()))?;
+    let link = state
+        .repo
+        .get_claim_link_by_hash(&auth::hash_token(req.claim_token.trim()))
+        .await
+        .map_err(internal_err)?;
+    if let Some((status, msg)) = claim_link_problem(link.as_ref(), &actor) {
+        return Ok(Json(CheckClaimLinkResponse { status, message: Some(msg.into()) }));
+    }
+    if actor.authorship_status != AuthorshipStatus::CommunityDraft {
+        return Ok(Json(CheckClaimLinkResponse {
+            status: "already_claimed",
+            message: Some("This profile has already been claimed.".into()),
+        }));
+    }
+    Ok(Json(CheckClaimLinkResponse { status: "usable", message: None }))
+}
+
+async fn require_admin(
+    state: &AppState,
+    headers: &HeaderMap,
+) -> Result<crate::repo::UserRecord, (StatusCode, String)> {
+    let user = auth::current_user(state, headers)
+        .await
+        .ok_or((StatusCode::UNAUTHORIZED, "Please sign in first.".into()))?;
+    if !is_admin_user(&user) {
+        return Err((StatusCode::FORBIDDEN, "Admins only.".into()));
+    }
+    Ok(user)
+}
+
+#[derive(Serialize)]
+struct ClaimLinkCreated {
+    handle: String,
+    display_name: String,
+    url: String,
+    expires_at: chrono::DateTime<Utc>,
+}
+
+/// Admin: make a private claim link for an unclaimed page. Cancels older unused links for it.
+/// The raw token appears only in this response; the server keeps its SHA-256.
+async fn admin_create_claim_link(
+    State(state): State<Arc<AppState>>,
+    headers: HeaderMap,
+    Path(handle): Path<String>,
+) -> Result<Json<ClaimLinkCreated>, (StatusCode, String)> {
+    let admin = require_admin(&state, &headers).await?;
+    let actor = state
+        .repo
+        .get_actor_by_handle(handle.trim_start_matches('@'))
+        .await
+        .map_err(internal_err)?
+        .ok_or((StatusCode::NOT_FOUND, "Actor not found".into()))?;
+    if actor.authorship_status != AuthorshipStatus::CommunityDraft {
+        return Err((StatusCode::CONFLICT, "This page is not an unclaimed draft.".into()));
+    }
+
+    let token = auth::random_b64_token(32);
+    let now = Utc::now();
+    let expires_at = now + chrono::Duration::days(CLAIM_LINK_DAYS);
+    state
+        .repo
+        .create_claim_link_replacing_unused(crate::repo::ClaimLinkRecord {
+            id: format!("clk_{}", uuid::Uuid::new_v4().simple()),
+            actor_id: actor.id.clone(),
+            token_hash: auth::hash_token(&token),
+            created_by_user_id: Some(admin.id.clone()),
+            created_at: now,
+            expires_at,
+            revoked_at: None,
+            used_at: None,
+            used_by_user_id: None,
+            previous_verified_provider: None,
+            previous_verified_handle: None,
+            previous_arweave_pubkey: None,
+        })
+        .await
+        .map_err(internal_err)?;
+
+    let base = state.public_base_url.trim_end_matches('/');
+    Ok(Json(ClaimLinkCreated {
+        url: format!("{base}/a/{}?claim={token}", urlencoding::encode(&actor.handle)),
+        handle: actor.handle,
+        display_name: actor.display_name,
+        expires_at,
+    }))
+}
+
+/// Admin: undo a claim. The page goes back to an unclaimed draft with no owner. If the claim
+/// came through a claim link, the provider, handle and key that were on the page before are put
+/// back. Published versions stay in the history.
+async fn admin_unclaim_actor(
+    State(state): State<Arc<AppState>>,
+    headers: HeaderMap,
+    Path(handle): Path<String>,
+) -> Result<Json<Actor>, (StatusCode, String)> {
+    require_admin(&state, &headers).await?;
+    let mut actor = state
+        .repo
+        .get_actor_by_handle(handle.trim_start_matches('@'))
+        .await
+        .map_err(internal_err)?
+        .ok_or((StatusCode::NOT_FOUND, "Actor not found".into()))?;
+    if actor.authorship_status != AuthorshipStatus::Claimed {
+        return Err((StatusCode::CONFLICT, "This page is not claimed.".into()));
+    }
+
+    let link = state
+        .repo
+        .latest_used_claim_link(&actor.id)
+        .await
+        .map_err(internal_err)?
+        .filter(|l| l.used_by_user_id.is_some() && l.used_by_user_id == actor.owner_user_id);
+    match link {
+        Some(l) => {
+            actor.verified_provider = l.previous_verified_provider;
+            actor.verified_handle = l.previous_verified_handle;
+            actor.arweave_pubkey = l.previous_arweave_pubkey;
+        }
+        None => {
+            // Claimed by handle match: the handle already equals the one on the draft.
+            actor.verified_provider = None;
+            actor.arweave_pubkey = None;
+        }
+    }
+    actor.authorship_status = AuthorshipStatus::CommunityDraft;
+    actor.owner_user_id = None;
 
     let updated = state.repo.upsert_actor(actor).await.map_err(internal_err)?;
     Ok(Json(updated))
@@ -2207,5 +2457,357 @@ mod tests {
         let tx_id = adapter.publish(&env).await.expect("Turbo upload failed");
         println!("LIVE ARWEAVE TX: https://arweave.net/{tx_id}");
         assert_eq!(tx_id.len(), 43);
+    }
+}
+
+#[cfg(test)]
+mod claim_link_tests {
+    use super::*;
+    use crate::repo::{ClaimLinkRecord, MemoryRepo, UserRecord};
+    use axum::body::{to_bytes, Body};
+    use axum::http::Request;
+    use toc_storage::LocalMockAdapter;
+    use tower::ServiceExt;
+
+    const ADMIN_HANDLE: &str = "claimlink-test-admin";
+
+    /// A server that behaves like production: https origin, so the handle check is on.
+    async fn prod_state() -> Arc<AppState> {
+        // Only this module's admin user has this handle, so other tests are unaffected.
+        std::env::set_var("ADMIN_X_HANDLES", ADMIN_HANDLE);
+        let repo = Arc::new(MemoryRepo::new());
+        repo.seed_if_empty().await.unwrap();
+        Arc::new(AppState {
+            repo,
+            repo_mode: "memory",
+            storage: Arc::new(LocalMockAdapter),
+            oauth_states: auth::OAuthStateStore::default(),
+            magic_links: auth::MagicLinkStore::default(),
+            rate_limiter: RateLimiter::default(),
+            web_dist_dir: PathBuf::from("web/dist"),
+            public_base_url: "https://toctracker.test".into(),
+        })
+    }
+
+    /// Create a user with the given sign-in and return a session cookie for them.
+    async fn sign_in(state: &AppState, x_handle: Option<&str>, google: bool) -> (UserRecord, String) {
+        let id = format!("usr_{}", uuid::Uuid::new_v4().simple());
+        let user = UserRecord {
+            id: id.clone(),
+            email: Some(format!("{id}@example.test")),
+            x_user_id: x_handle.map(|h| format!("x_{h}")),
+            x_handle: x_handle.map(str::to_string),
+            github_user_id: None,
+            github_handle: None,
+            google_user_id: if google { Some(format!("g_{id}")) } else { None },
+            display_name: "Test Person".into(),
+            arweave_pubkey: format!("pk_{id}"),
+            encrypted_key_blob: "blob".into(),
+            created_at: Utc::now(),
+        };
+        state.repo.upsert_user(user.clone()).await.unwrap();
+        let token = format!("tok_{id}");
+        state
+            .repo
+            .create_session(&id, &auth::hash_token(&token), Utc::now() + chrono::Duration::days(1))
+            .await
+            .unwrap();
+        (user, format!("toc_session={token}"))
+    }
+
+    async fn call(
+        state: &Arc<AppState>,
+        method: &str,
+        uri: &str,
+        cookie: Option<&str>,
+        body: serde_json::Value,
+    ) -> (StatusCode, serde_json::Value, String) {
+        let mut req = Request::builder()
+            .method(method)
+            .uri(uri)
+            .header(header::CONTENT_TYPE, "application/json");
+        if let Some(c) = cookie {
+            req = req.header(header::COOKIE, c);
+        }
+        let body = if method == "GET" { Body::empty() } else { Body::from(body.to_string()) };
+        let res = build_router(state.clone()).oneshot(req.body(body).unwrap()).await.unwrap();
+        let status = res.status();
+        let bytes = to_bytes(res.into_body(), 4 * 1024 * 1024).await.unwrap();
+        let text = String::from_utf8_lossy(&bytes).to_string();
+        let json = serde_json::from_slice(&bytes).unwrap_or(serde_json::Value::Null);
+        (status, json, text)
+    }
+
+    /// Two unclaimed drafts that have an X handle stored on them.
+    async fn two_drafts(state: &AppState) -> (Actor, Actor) {
+        let mut drafts: Vec<Actor> = state
+            .repo
+            .list_actors()
+            .await
+            .unwrap()
+            .into_iter()
+            .filter(|a| a.authorship_status == AuthorshipStatus::CommunityDraft && a.verified_handle.is_some())
+            .collect();
+        drafts.sort_by(|a, b| a.handle.cmp(&b.handle));
+        assert!(drafts.len() >= 2, "seed needs two drafts with handles");
+        (drafts[0].clone(), drafts[1].clone())
+    }
+
+    async fn make_link(state: &Arc<AppState>, admin_cookie: &str, handle: &str) -> String {
+        let (status, json, text) =
+            call(state, "POST", &format!("/api/v1/admin/actors/{handle}/claim-link"), Some(admin_cookie), serde_json::json!({})).await;
+        assert_eq!(status, StatusCode::OK, "{text}");
+        let url = json["url"].as_str().unwrap().to_string();
+        assert!(url.starts_with(&format!("https://toctracker.test/a/{handle}?claim=")));
+        url.split("?claim=").nth(1).unwrap().to_string()
+    }
+
+    async fn claim(state: &Arc<AppState>, cookie: &str, handle: &str, token: Option<&str>) -> (StatusCode, serde_json::Value, String) {
+        call(
+            state,
+            "POST",
+            &format!("/api/v1/actors/{handle}/claim"),
+            Some(cookie),
+            serde_json::json!({ "claim_token": token }),
+        )
+        .await
+    }
+
+    async fn actor(state: &AppState, handle: &str) -> Actor {
+        state.repo.get_actor_by_handle(handle).await.unwrap().unwrap()
+    }
+
+    #[tokio::test]
+    async fn valid_token_claims_with_any_sign_in_and_is_one_use() {
+        let state = prod_state().await;
+        let (_, admin) = sign_in(&state, Some(ADMIN_HANDLE), false).await;
+        let (page, _) = two_drafts(&state).await;
+        let token = make_link(&state, &admin, &page.handle).await;
+        assert_eq!(token.len(), 43, "32 random bytes, base64url");
+
+        // Only the hash is stored.
+        let stored = state.repo.get_claim_link_by_hash(&auth::hash_token(&token)).await.unwrap().unwrap();
+        assert_ne!(stored.token_hash, token);
+        let days = (stored.expires_at - stored.created_at).num_days();
+        assert_eq!(days, 30);
+
+        // A Google-only user, whose sign-in matches no handle, claims with the link.
+        let (person, cookie) = sign_in(&state, None, true).await;
+        let (status, json, text) = claim(&state, &cookie, &page.handle, Some(&token)).await;
+        assert_eq!(status, StatusCode::OK, "{text}");
+        assert_eq!(json["authorship_status"], "claimed");
+        let after = actor(&state, &page.handle).await;
+        assert_eq!(after.owner_user_id.as_deref(), Some(person.id.as_str()));
+        assert_eq!(after.verified_provider.as_deref(), Some("claim_link"));
+        assert_eq!(after.arweave_pubkey.as_deref(), Some(person.arweave_pubkey.as_str()));
+
+        // Used: a second person with the same link is refused, and the check says so.
+        let (_, other) = sign_in(&state, None, true).await;
+        let (status, _, text) = claim(&state, &other, &page.handle, Some(&token)).await;
+        assert_eq!(status, StatusCode::CONFLICT, "page already claimed: {text}");
+        let (_, json, _) = call(
+            &state,
+            "POST",
+            &format!("/api/v1/actors/{}/claim-link/check", page.handle),
+            None,
+            serde_json::json!({ "claim_token": token }),
+        )
+        .await;
+        assert_eq!(json["status"], "used");
+    }
+
+    #[tokio::test]
+    async fn used_link_is_refused_even_after_undo() {
+        let state = prod_state().await;
+        let (_, admin) = sign_in(&state, Some(ADMIN_HANDLE), false).await;
+        let (page, _) = two_drafts(&state).await;
+        let token = make_link(&state, &admin, &page.handle).await;
+        let (_, cookie) = sign_in(&state, None, true).await;
+        assert_eq!(claim(&state, &cookie, &page.handle, Some(&token)).await.0, StatusCode::OK);
+
+        // Page is a draft again, but the link stays used.
+        let (status, _, text) =
+            call(&state, "POST", &format!("/api/v1/admin/actors/{}/unclaim", page.handle), Some(&admin), serde_json::json!({})).await;
+        assert_eq!(status, StatusCode::OK, "{text}");
+        let (_, again) = sign_in(&state, None, true).await;
+        let (status, _, text) = claim(&state, &again, &page.handle, Some(&token)).await;
+        assert_eq!(status, StatusCode::GONE);
+        assert!(text.contains("already been used"), "{text}");
+        assert_eq!(actor(&state, &page.handle).await.authorship_status, AuthorshipStatus::CommunityDraft);
+    }
+
+    #[tokio::test]
+    async fn wrong_page_is_refused_and_link_stays_usable() {
+        let state = prod_state().await;
+        let (_, admin) = sign_in(&state, Some(ADMIN_HANDLE), false).await;
+        let (page_a, page_b) = two_drafts(&state).await;
+        let token = make_link(&state, &admin, &page_a.handle).await;
+        let (_, cookie) = sign_in(&state, None, true).await;
+
+        let (status, _, text) = claim(&state, &cookie, &page_b.handle, Some(&token)).await;
+        assert_eq!(status, StatusCode::FORBIDDEN);
+        assert!(text.contains("different page"), "{text}");
+        assert_eq!(actor(&state, &page_b.handle).await.authorship_status, AuthorshipStatus::CommunityDraft);
+
+        // Not burned by the failed try.
+        let (status, _, text) = claim(&state, &cookie, &page_a.handle, Some(&token)).await;
+        assert_eq!(status, StatusCode::OK, "{text}");
+    }
+
+    #[tokio::test]
+    async fn expired_link_is_refused() {
+        let state = prod_state().await;
+        let (admin_user, _) = sign_in(&state, Some(ADMIN_HANDLE), false).await;
+        let (page, _) = two_drafts(&state).await;
+        let token = "expired-test-token";
+        let now = Utc::now();
+        state
+            .repo
+            .create_claim_link_replacing_unused(ClaimLinkRecord {
+                id: "clk_expired".into(),
+                actor_id: page.id.clone(),
+                token_hash: auth::hash_token(token),
+                created_by_user_id: Some(admin_user.id.clone()),
+                created_at: now - chrono::Duration::days(31),
+                expires_at: now - chrono::Duration::days(1),
+                revoked_at: None,
+                used_at: None,
+                used_by_user_id: None,
+                previous_verified_provider: None,
+                previous_verified_handle: None,
+                previous_arweave_pubkey: None,
+            })
+            .await
+            .unwrap();
+        let (_, cookie) = sign_in(&state, None, true).await;
+        let (status, _, text) = claim(&state, &cookie, &page.handle, Some(token)).await;
+        assert_eq!(status, StatusCode::GONE);
+        assert!(text.contains("expired"), "{text}");
+        assert_eq!(actor(&state, &page.handle).await.authorship_status, AuthorshipStatus::CommunityDraft);
+        let link = state.repo.get_claim_link_by_hash(&auth::hash_token(token)).await.unwrap().unwrap();
+        assert!(link.used_at.is_none(), "a refused claim must not mark the link used");
+    }
+
+    #[tokio::test]
+    async fn new_link_cancels_older_unused_link() {
+        let state = prod_state().await;
+        let (_, admin) = sign_in(&state, Some(ADMIN_HANDLE), false).await;
+        let (page, _) = two_drafts(&state).await;
+        let old = make_link(&state, &admin, &page.handle).await;
+        let new = make_link(&state, &admin, &page.handle).await;
+        let (_, cookie) = sign_in(&state, None, true).await;
+        let (status, _, text) = claim(&state, &cookie, &page.handle, Some(&old)).await;
+        assert_eq!(status, StatusCode::GONE);
+        assert!(text.contains("replaced"), "{text}");
+        assert_eq!(claim(&state, &cookie, &page.handle, Some(&new)).await.0, StatusCode::OK);
+    }
+
+    #[tokio::test]
+    async fn bad_token_and_non_admin_are_refused() {
+        let state = prod_state().await;
+        let (page, _) = two_drafts(&state).await;
+        let (_, cookie) = sign_in(&state, None, true).await;
+        let (status, _, _) = claim(&state, &cookie, &page.handle, Some("not-a-real-token")).await;
+        assert_eq!(status, StatusCode::FORBIDDEN);
+
+        let uri = format!("/api/v1/admin/actors/{}/claim-link", page.handle);
+        assert_eq!(call(&state, "POST", &uri, Some(&cookie), serde_json::json!({})).await.0, StatusCode::FORBIDDEN);
+        assert_eq!(call(&state, "POST", &uri, None, serde_json::json!({})).await.0, StatusCode::UNAUTHORIZED);
+        let uri = format!("/api/v1/admin/actors/{}/unclaim", page.handle);
+        assert_eq!(call(&state, "POST", &uri, Some(&cookie), serde_json::json!({})).await.0, StatusCode::FORBIDDEN);
+    }
+
+    #[tokio::test]
+    async fn opening_the_link_never_claims() {
+        let state = prod_state().await;
+        let (_, admin) = sign_in(&state, Some(ADMIN_HANDLE), false).await;
+        let (page, _) = two_drafts(&state).await;
+        let token = make_link(&state, &admin, &page.handle).await;
+        let (_, cookie) = sign_in(&state, None, true).await;
+
+        // What an email scanner or a person does by opening the link.
+        call(&state, "GET", &format!("/a/{}?claim={token}", page.handle), Some(&cookie), serde_json::Value::Null).await;
+        call(&state, "GET", &format!("/api/v1/actors/{}", page.handle), Some(&cookie), serde_json::Value::Null).await;
+        let (_, json, _) = call(
+            &state,
+            "POST",
+            &format!("/api/v1/actors/{}/claim-link/check", page.handle),
+            Some(&cookie),
+            serde_json::json!({ "claim_token": token }),
+        )
+        .await;
+        assert_eq!(json["status"], "usable");
+
+        assert_eq!(actor(&state, &page.handle).await.authorship_status, AuthorshipStatus::CommunityDraft);
+        let link = state.repo.get_claim_link_by_hash(&auth::hash_token(&token)).await.unwrap().unwrap();
+        assert!(link.used_at.is_none());
+    }
+
+    #[tokio::test]
+    async fn handle_path_and_admin_bypass_unchanged() {
+        let state = prod_state().await;
+        let (page, other) = two_drafts(&state).await;
+        let expected = page.verified_handle.clone().unwrap();
+
+        // No token, sign-in without the matching handle: refused with the old message.
+        let (_, google) = sign_in(&state, None, true).await;
+        let (status, _, text) = claim(&state, &google, &page.handle, None).await;
+        assert_eq!(status, StatusCode::FORBIDDEN);
+        assert!(text.contains("sign in with X as @"), "{text}");
+
+        // Matching X handle: claims, provider "x", as before.
+        let (_, x_user) = sign_in(&state, Some(expected.trim_start_matches('@')), false).await;
+        let (status, json, text) = claim(&state, &x_user, &page.handle, None).await;
+        assert_eq!(status, StatusCode::OK, "{text}");
+        assert_eq!(json["verified_provider"], "x");
+
+        // Admin bypass, no token: still works.
+        let (_, admin) = sign_in(&state, Some(ADMIN_HANDLE), false).await;
+        let (status, _, text) = claim(&state, &admin, &other.handle, None).await;
+        assert_eq!(status, StatusCode::OK, "{text}");
+
+        // An empty token falls through to the handle path.
+        let (_, google2) = sign_in(&state, None, true).await;
+        let (page3, _) = two_drafts(&state).await;
+        let (status, _, _) = claim(&state, &google2, &page3.handle, Some("")).await;
+        assert_eq!(status, StatusCode::FORBIDDEN);
+    }
+
+    #[tokio::test]
+    async fn undo_restores_the_draft() {
+        let state = prod_state().await;
+        let (_, admin) = sign_in(&state, Some(ADMIN_HANDLE), false).await;
+        let (page, _) = two_drafts(&state).await;
+        let before = actor(&state, &page.handle).await;
+        let token = make_link(&state, &admin, &page.handle).await;
+
+        // Claim with an X account whose handle differs from the one on the draft.
+        let (_, cookie) = sign_in(&state, Some("someone-else"), false).await;
+        assert_eq!(claim(&state, &cookie, &page.handle, Some(&token)).await.0, StatusCode::OK);
+        let claimed = actor(&state, &page.handle).await;
+        assert_eq!(claimed.verified_handle.as_deref(), Some("someone-else"));
+
+        let (status, json, text) =
+            call(&state, "POST", &format!("/api/v1/admin/actors/{}/unclaim", page.handle), Some(&admin), serde_json::json!({})).await;
+        assert_eq!(status, StatusCode::OK, "{text}");
+        assert_eq!(json["authorship_status"], "community_draft");
+
+        let after = actor(&state, &page.handle).await;
+        assert_eq!(after.authorship_status, AuthorshipStatus::CommunityDraft);
+        assert_eq!(after.owner_user_id, None);
+        assert_eq!(after.verified_handle, before.verified_handle);
+        assert_eq!(after.verified_provider, before.verified_provider);
+        assert_eq!(after.arweave_pubkey, before.arweave_pubkey);
+
+        // The original handle path works again on the restored draft.
+        let expected = before.verified_handle.unwrap();
+        let (_, x_user) = sign_in(&state, Some(expected.trim_start_matches('@')), false).await;
+        assert_eq!(claim(&state, &x_user, &page.handle, None).await.0, StatusCode::OK);
+
+        // Undo on an unclaimed page is refused.
+        let (_, other) = two_drafts(&state).await;
+        let (status, _, _) =
+            call(&state, "POST", &format!("/api/v1/admin/actors/{}/unclaim", other.handle), Some(&admin), serde_json::json!({})).await;
+        assert_eq!(status, StatusCode::CONFLICT);
     }
 }
