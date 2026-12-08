@@ -110,7 +110,7 @@ export function TopNav({ user, ownedActors, onOpenAuth, onLogout }: TopNavProps)
                     <div className="border-b border-[var(--border-hairline)] px-2.5 py-2">
                       <div className="text-xs font-semibold text-[var(--ink-primary)]">{user.display_name}</div>
                       <div className="truncate font-mono-meta text-[10px] text-[var(--ink-muted)]">
-                        {user.x_handle ?? user.github_handle ?? `pub: ${user.arweave_pubkey.slice(0, 14)}…`}
+                        {user.x_handle ?? user.github_handle ?? user.email ?? `pub: ${user.arweave_pubkey.slice(0, 14)}…`}
                       </div>
                     </div>
 

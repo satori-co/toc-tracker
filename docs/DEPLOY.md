@@ -33,10 +33,11 @@
 
 | Feature | Where to get keys | Env vars to set |
 | :--- | :--- | :--- |
+| **Google OAuth** | [Google Cloud Console](https://console.cloud.google.com/apis/credentials) → OAuth 2.0 Web Client → Redirect URI `https://toctracker.com/auth/google/callback` | `GOOGLE_CLIENT_ID`, `GOOGLE_CLIENT_SECRET`, `GOOGLE_REDIRECT_URI=https://toctracker.com/auth/google/callback` |
 | **X (Twitter) OAuth** | [X Developer Portal](https://developer.x.com) → OAuth 2.0 Web App → Callback `https://toctracker.com/auth/x/callback` | `X_CLIENT_ID`, `X_CLIENT_SECRET`, `X_REDIRECT_URI=https://toctracker.com/auth/x/callback` |
 | **GitHub OAuth** | GitHub Settings → Developer Settings → OAuth Apps → Callback `https://toctracker.com/auth/github/callback` | `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET`, `GITHUB_REDIRECT_URI=https://toctracker.com/auth/github/callback` |
 | **Email Magic Links** | [Resend](https://resend.com) → verify `toctracker.com` domain (2 DNS records in Vercel) → Create API Key | `RESEND_API_KEY`, `EMAIL_FROM=ToC Tracker <login@toctracker.com>` |
 | **AI Extraction & Stress-Test** | [OpenRouter](https://openrouter.ai) (1 key gives Gemini 2.5 Flash, Claude Sonnet, GPT-4.1) | `OPENROUTER_API_KEY` (optional: `LLM_MODEL=google/gemini-2.5-flash`) |
 | **Arweave Archiving** | ArDrive Turbo | `ARWEAVE_UPLOAD_ENDPOINT`, `ARWEAVE_API_TOKEN` |
 
-> **Security Note:** Whenever `PUBLIC_BASE_URL` starts with `https://`, unverified dev email login is automatically disabled and session cookies automatically enable `Secure`. Only verified X OAuth, GitHub OAuth, or Resend magic links can sign in.
+> **Security Note:** Whenever `PUBLIC_BASE_URL` starts with `https://`, unverified dev email login is automatically disabled and session cookies automatically enable `Secure`. Only verified Google OAuth, X OAuth, GitHub OAuth, or Resend magic links can sign in.

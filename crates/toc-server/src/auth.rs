@@ -174,6 +174,7 @@ async fn issue_session_cookie(state: &AppState, user_id: &str) -> anyhow::Result
 pub struct AuthProvidersInfo {
     pub x_oauth_enabled: bool,
     pub github_oauth_enabled: bool,
+    pub google_oauth_enabled: bool,
     pub magic_link_enabled: bool,
     pub dev_email_login_enabled: bool,
 }
@@ -182,6 +183,12 @@ pub async fn auth_providers(State(state): State<Arc<AppState>>) -> Json<AuthProv
     Json(AuthProvidersInfo {
         x_oauth_enabled: std::env::var("X_CLIENT_ID").map(|v| !v.trim().is_empty()).unwrap_or(false),
         github_oauth_enabled: std::env::var("GITHUB_CLIENT_ID").map(|v| !v.trim().is_empty()).unwrap_or(false),
+        google_oauth_enabled: std::env::var("GOOGLE_CLIENT_ID")
+            .map(|v| !v.trim().is_empty())
+            .unwrap_or(false)
+            && std::env::var("GOOGLE_CLIENT_SECRET")
+                .map(|v| !v.trim().is_empty())
+                .unwrap_or(false),
         magic_link_enabled: magic_link_enabled(),
         dev_email_login_enabled: dev_login_allowed(&state),
     })
@@ -275,7 +282,7 @@ pub async fn dev_email_login(
         return (
             StatusCode::FORBIDDEN,
             HeaderMap::new(),
-            Json(serde_json::json!({ "error": "Passwordless dev sign-in is disabled in production. Use X, GitHub, or Email Magic Link." })),
+            Json(serde_json::json!({ "error": "Passwordless dev sign-in is disabled in production. Use Google, X, GitHub, or Email Magic Link." })),
         );
     }
     if !state.rate_limiter.check("auth", &headers_in, 20, 600) {
@@ -310,6 +317,7 @@ pub async fn dev_email_login(
                 x_handle: req.x_handle.filter(|s| !s.trim().is_empty()),
                 github_user_id: None,
                 github_handle: None,
+                google_user_id: None,
                 display_name: display,
                 arweave_pubkey: kp.public_key_b64,
                 encrypted_key_blob: protect_secret_key(&kp.secret_key_b64),
@@ -438,7 +446,7 @@ pub async fn request_magic_link(
         ),
         _ => (
             StatusCode::BAD_GATEWAY,
-            Json(serde_json::json!({ "error": "Could not send sign-in email. Please try again or use X/GitHub." })),
+            Json(serde_json::json!({ "error": "Could not send sign-in email. Please try again or use Google, X, or GitHub." })),
         ),
     }
 }
@@ -473,6 +481,7 @@ pub async fn magic_link_callback(
                 x_handle: pending.x_handle,
                 github_user_id: None,
                 github_handle: None,
+                google_user_id: None,
                 display_name: display,
                 arweave_pubkey: kp.public_key_b64,
                 encrypted_key_blob: protect_secret_key(&kp.secret_key_b64),
@@ -660,6 +669,7 @@ pub async fn x_oauth_callback(
                 x_handle: Some(format!("@{username}")),
                 github_user_id: None,
                 github_handle: None,
+                google_user_id: None,
                 display_name: display.to_string(),
                 arweave_pubkey: kp.public_key_b64,
                 encrypted_key_blob: protect_secret_key(&kp.secret_key_b64),
@@ -785,6 +795,7 @@ pub async fn github_oauth_callback(
                 x_handle: None,
                 github_user_id: Some(gh_id_str),
                 github_handle: Some(format!("@{login}")),
+                google_user_id: None,
                 display_name: display.to_string(),
                 arweave_pubkey: kp.public_key_b64,
                 encrypted_key_blob: protect_secret_key(&kp.secret_key_b64),
@@ -793,6 +804,209 @@ pub async fn github_oauth_callback(
             match state.repo.upsert_user(rec).await {
                 Ok(u) => u,
                 Err(_) => return Redirect::temporary("/?auth_error=user_save").into_response(),
+            }
+        }
+    };
+
+    let Ok(cookie) = issue_session_cookie(&state, &user.id).await else {
+        return Redirect::temporary("/?auth_error=session_create").into_response();
+    };
+    let mut headers = HeaderMap::new();
+    headers.insert(header::SET_COOKIE, cookie.parse().unwrap());
+    (headers, Redirect::temporary(&pending.redirect_after)).into_response()
+}
+
+// ============================================================================
+// Google OAuth 2.0 (PKCE S256 + OpenID Connect userinfo)
+// ============================================================================
+
+pub async fn google_oauth_start(
+    State(state): State<Arc<AppState>>,
+    Query(q): Query<OAuthStartQuery>,
+) -> impl IntoResponse {
+    let client_id = std::env::var("GOOGLE_CLIENT_ID")
+        .ok()
+        .map(|s| s.trim().to_string())
+        .filter(|s| !s.is_empty());
+    let client_secret = std::env::var("GOOGLE_CLIENT_SECRET")
+        .ok()
+        .map(|s| s.trim().to_string())
+        .filter(|s| !s.is_empty());
+    let (Some(client_id), Some(_)) = (client_id, client_secret) else {
+        return Redirect::temporary("/?auth_notice=google_oauth_unconfigured").into_response();
+    };
+
+    let redirect_uri = std::env::var("GOOGLE_REDIRECT_URI")
+        .ok()
+        .map(|s| s.trim().to_string())
+        .filter(|s| !s.is_empty())
+        .unwrap_or_else(|| {
+            format!(
+                "{}/auth/google/callback",
+                state.public_base_url.trim_end_matches('/')
+            )
+        });
+    let state_key = random_b64_token(24);
+    let verifier = random_b64_token(32);
+    let challenge = pkce_s256_challenge(&verifier);
+
+    state.oauth_states.insert(
+        state_key.clone(),
+        PendingOAuth {
+            code_verifier: Some(verifier),
+            redirect_after: sanitize_redirect_path(q.next),
+            expires_at: Utc::now() + Duration::minutes(10),
+        },
+    );
+
+    let url = format!(
+        "https://accounts.google.com/o/oauth2/v2/auth?response_type=code&client_id={}&redirect_uri={}&scope=openid%20email%20profile&state={}&code_challenge={}&code_challenge_method=S256&prompt=select_account",
+        urlencoding::encode(&client_id),
+        urlencoding::encode(&redirect_uri),
+        urlencoding::encode(&state_key),
+        urlencoding::encode(&challenge),
+    );
+    Redirect::temporary(&url).into_response()
+}
+
+pub async fn google_oauth_callback(
+    State(state): State<Arc<AppState>>,
+    Query(q): Query<OAuthCallbackQuery>,
+) -> impl IntoResponse {
+    let (Some(code), Some(state_key)) = (q.code, q.state) else {
+        return Redirect::temporary("/?auth_error=google_missing_params").into_response();
+    };
+    let Some(pending) = state.oauth_states.take(&state_key) else {
+        return Redirect::temporary("/?auth_error=google_invalid_state").into_response();
+    };
+    let client_id = std::env::var("GOOGLE_CLIENT_ID")
+        .ok()
+        .map(|s| s.trim().to_string())
+        .filter(|s| !s.is_empty());
+    let client_secret = std::env::var("GOOGLE_CLIENT_SECRET")
+        .ok()
+        .map(|s| s.trim().to_string())
+        .filter(|s| !s.is_empty());
+    let (Some(client_id), Some(client_secret)) = (client_id, client_secret) else {
+        return Redirect::temporary("/?auth_error=google_unconfigured").into_response();
+    };
+    let redirect_uri = std::env::var("GOOGLE_REDIRECT_URI")
+        .ok()
+        .map(|s| s.trim().to_string())
+        .filter(|s| !s.is_empty())
+        .unwrap_or_else(|| {
+            format!(
+                "{}/auth/google/callback",
+                state.public_base_url.trim_end_matches('/')
+            )
+        });
+
+    let client = reqwest::Client::new();
+    let Ok(token_resp) = client
+        .post("https://oauth2.googleapis.com/token")
+        .form(&[
+            ("grant_type", "authorization_code"),
+            ("code", code.as_str()),
+            ("redirect_uri", redirect_uri.as_str()),
+            ("client_id", client_id.as_str()),
+            ("client_secret", client_secret.as_str()),
+            ("code_verifier", pending.code_verifier.as_deref().unwrap_or("")),
+        ])
+        .send()
+        .await
+    else {
+        return Redirect::temporary("/?auth_error=google_token_network").into_response();
+    };
+    let Ok(token_json) = token_resp.json::<serde_json::Value>().await else {
+        return Redirect::temporary("/?auth_error=google_token_parse").into_response();
+    };
+    let Some(access_token) = token_json.get("access_token").and_then(|v| v.as_str()) else {
+        return Redirect::temporary("/?auth_error=google_token_rejected").into_response();
+    };
+
+    let Ok(me_resp) = client
+        .get("https://openidconnect.googleapis.com/v1/userinfo")
+        .bearer_auth(access_token)
+        .send()
+        .await
+    else {
+        return Redirect::temporary("/?auth_error=google_profile_failed").into_response();
+    };
+    let Ok(me_json) = me_resp.json::<serde_json::Value>().await else {
+        return Redirect::temporary("/?auth_error=google_profile_parse").into_response();
+    };
+    let Some(google_sub) = me_json.get("sub").and_then(|v| v.as_str()).filter(|s| !s.is_empty()) else {
+        return Redirect::temporary("/?auth_error=google_profile_missing").into_response();
+    };
+    let email_verified = me_json
+        .get("email_verified")
+        .and_then(|v| v.as_bool())
+        .unwrap_or(false);
+    let email = me_json
+        .get("email")
+        .and_then(|v| v.as_str())
+        .map(|s| s.trim().to_lowercase())
+        .filter(|s| !s.is_empty());
+    let verified_email = if email_verified { email } else { None };
+    let display = me_json
+        .get("name")
+        .and_then(|v| v.as_str())
+        .map(str::trim)
+        .filter(|s| !s.is_empty())
+        .map(str::to_string)
+        .or_else(|| {
+            verified_email
+                .as_deref()
+                .and_then(|e| e.split('@').next())
+                .filter(|s| !s.is_empty())
+                .map(str::to_string)
+        })
+        .unwrap_or_else(|| "Researcher".into());
+
+    let user = match state.repo.find_user_by_google(google_sub).await {
+        Ok(Some(existing)) => existing,
+        _ => {
+            // Safely link to an existing account with the same verified email (e.g. prior email magic-link sign-in)
+            let linked = if let Some(ref em) = verified_email {
+                match state.repo.find_user_by_email(em).await {
+                    Ok(Some(mut existing)) => {
+                        existing.google_user_id = Some(google_sub.to_string());
+                        if existing.display_name.trim().is_empty() {
+                            existing.display_name = display.clone();
+                        }
+                        match state.repo.upsert_user(existing).await {
+                            Ok(u) => Some(u),
+                            Err(_) => return Redirect::temporary("/?auth_error=user_save").into_response(),
+                        }
+                    }
+                    _ => None,
+                }
+            } else {
+                None
+            };
+
+            match linked {
+                Some(u) => u,
+                None => {
+                    let kp = generate_user_keypair();
+                    let rec = UserRecord {
+                        id: format!("usr_{}", uuid::Uuid::new_v4().simple()),
+                        email: verified_email,
+                        x_user_id: None,
+                        x_handle: None,
+                        github_user_id: None,
+                        github_handle: None,
+                        google_user_id: Some(google_sub.to_string()),
+                        display_name: display,
+                        arweave_pubkey: kp.public_key_b64,
+                        encrypted_key_blob: protect_secret_key(&kp.secret_key_b64),
+                        created_at: Utc::now(),
+                    };
+                    match state.repo.upsert_user(rec).await {
+                        Ok(u) => u,
+                        Err(_) => return Redirect::temporary("/?auth_error=user_save").into_response(),
+                    }
+                }
             }
         }
     };

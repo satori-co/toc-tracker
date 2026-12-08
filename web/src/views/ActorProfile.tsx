@@ -245,7 +245,11 @@ export function ActorProfile({ user, isAdmin = false, onOpenAuth }: ActorProfile
                     <ShieldCheck className="h-3.5 w-3.5" />
                     {actor.verified_provider === 'x'
                       ? `Verified via X${actor.verified_handle ? ` (${actor.verified_handle})` : ''}`
-                      : 'Verified Author'}
+                      : actor.verified_provider === 'github'
+                        ? `Verified via GitHub${actor.verified_handle ? ` (${actor.verified_handle})` : ''}`
+                        : actor.verified_provider === 'google'
+                          ? 'Verified via Google'
+                          : 'Verified Author'}
                   </span>
                 ) : (
                   <span className="rounded-full bg-[var(--bg-subtle)] px-2.5 py-0.5 text-[11px] font-medium text-[var(--ink-muted)]">
