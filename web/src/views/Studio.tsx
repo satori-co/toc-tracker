@@ -190,6 +190,8 @@ export function Studio({ user, onOpenAuth, onPublished }: StudioProps) {
 
   // Step 1 AI Create from Documents panel
   const [showAiPanel, setShowAiPanel] = useState(false);
+  const [showPersonPicker, setShowPersonPicker] = useState(false);
+  const [personQuery, setPersonQuery] = useState('');
   const [aiNotice, setAiNotice] = useState<string | null>(null);
 
   // Step 2 type-first combobox + credence state
@@ -1331,20 +1333,34 @@ export function Studio({ user, onOpenAuth, onPublished }: StudioProps) {
               New Theory of Change
             </h1>
 
-            {/* Primary 2 fast paths */}
-            <div className="mt-5 grid gap-3 sm:grid-cols-2">
+            {/* Primary 3 fast paths */}
+            <div className="mt-5 grid gap-3 sm:grid-cols-3">
+              <button
+                onClick={() => setShowPersonPicker((v) => !v)}
+                aria-expanded={showPersonPicker}
+                className="group flex flex-col justify-between rounded-2xl border-2 border-[var(--ink-primary)] bg-[var(--ink-primary)] p-5 text-left text-white transition hover:opacity-95"
+              >
+                <div className="flex items-center justify-between">
+                  <span className="text-base font-bold">Start from someone's map</span>
+                  <ArrowRight className="h-4 w-4 transition group-hover:translate-x-0.5" />
+                </div>
+                <p className="mt-1.5 text-xs text-zinc-300">
+                  Pick a person or organization, copy their map, and change the parts you disagree with.
+                </p>
+              </button>
+
               <button
                 onClick={() => {
                   setStep(2);
                   setTimeout(() => inputRef.current?.focus(), 60);
                 }}
-                className="group flex flex-col justify-between rounded-2xl border-2 border-[var(--ink-primary)] bg-[var(--ink-primary)] p-5 text-left text-white transition hover:opacity-95"
+                className="group flex flex-col justify-between rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-canvas)] p-5 text-left transition hover:border-[var(--ink-primary)] hover:bg-[var(--bg-surface)]"
               >
                 <div className="flex items-center justify-between">
-                  <span className="text-base font-bold">Blank canvas</span>
-                  <ArrowRight className="h-4 w-4 transition group-hover:translate-x-0.5" />
+                  <span className="text-base font-bold text-[var(--ink-primary)]">Blank canvas</span>
+                  <ArrowRight className="h-4 w-4 text-[var(--ink-muted)] transition group-hover:translate-x-0.5 group-hover:text-[var(--ink-primary)]" />
                 </div>
-                <p className="mt-1.5 text-xs text-zinc-300">
+                <p className="mt-1.5 text-xs text-[var(--ink-secondary)]">
                   Write your own nodes, pull common claims, and connect edges directly.
                 </p>
               </button>
@@ -1365,6 +1381,56 @@ export function Studio({ user, onOpenAuth, onPublished }: StudioProps) {
                 </p>
               </button>
             </div>
+
+            {showPersonPicker && (
+              <div className="mt-3 rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-canvas)] p-4">
+                <input
+                  type="search"
+                  autoFocus
+                  value={personQuery}
+                  onChange={(e) => setPersonQuery(e.target.value)}
+                  placeholder="Search by name or organization"
+                  aria-label="Search maps to start from"
+                  className="w-full rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-3 py-2 text-sm text-[var(--ink-primary)] outline-none focus:border-[var(--ink-primary)]"
+                />
+                {actors.length === 0 ? (
+                  <p className="mt-3 text-xs text-[var(--ink-muted)]">No maps to start from yet.</p>
+                ) : (
+                  <div className="mt-3 grid max-h-72 gap-2 overflow-y-auto sm:grid-cols-2">
+                    {actors
+                      .filter((a) => {
+                        const q = personQuery.trim().toLowerCase();
+                        if (!q) return true;
+                        return `${a.display_name} ${a.role_or_affiliation ?? ''}`.toLowerCase().includes(q);
+                      })
+                      .sort((a, b) => a.display_name.localeCompare(b.display_name))
+                      .map((a) => (
+                        <button
+                          key={a.id}
+                          type="button"
+                          onClick={() => {
+                            if (nodes.length > 0 && !window.confirm(`Replace your current draft with a copy of ${a.display_name}'s map?`)) {
+                              return;
+                            }
+                            navigate(`/studio?fork=${encodeURIComponent(a.handle)}`);
+                          }}
+                          className="rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-3 text-left transition hover:border-[var(--ink-primary)]"
+                        >
+                          <div className="text-xs font-bold text-[var(--ink-primary)]">{a.display_name}</div>
+                          {a.one_line_stance && (
+                            <p className="mt-1 line-clamp-2 text-[11px] leading-relaxed text-[var(--ink-secondary)]">
+                              {a.one_line_stance}
+                            </p>
+                          )}
+                        </button>
+                      ))}
+                  </div>
+                )}
+                <p className="mt-3 text-[11px] text-[var(--ink-muted)]">
+                  You get your own copy. Their map does not change.
+                </p>
+              </div>
+            )}
 
             {/* Archetype templates */}
             <div className="mt-7 border-t border-[var(--border-hairline)] pt-5">
@@ -1390,27 +1456,6 @@ export function Studio({ user, onOpenAuth, onPublished }: StudioProps) {
               </div>
             </div>
 
-            {actors.length > 0 && (
-              <div className="mt-5 flex flex-wrap items-center gap-2 border-t border-[var(--border-hairline)] pt-4">
-                <span className="text-xs text-[var(--ink-muted)]">Or fork an existing map:</span>
-                {actors.slice(0, 6).map((a) => (
-                  <button
-                    key={a.id}
-                    type="button"
-                    onClick={() => {
-                      if (nodes.length > 0 && !window.confirm(`Replace your current draft with a fork of ${a.display_name}?`)) {
-                        return;
-                      }
-                      navigate(`/studio?fork=${encodeURIComponent(a.handle)}`);
-                    }}
-                    className="inline-flex items-center gap-1 rounded-full border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-2.5 py-1 text-xs font-medium hover:bg-[var(--bg-subtle)]"
-                  >
-                    <GitFork className="h-3 w-3" />
-                    {a.display_name}
-                  </button>
-                ))}
-              </div>
-            )}
           </div>
         </section>
       )}
