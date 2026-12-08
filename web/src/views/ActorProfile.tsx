@@ -243,17 +243,18 @@ export function ActorProfile({ user, isAdmin = false, onOpenAuth }: ActorProfile
                 {!isUnclaimed ? (
                   <span className="inline-flex items-center gap-1 rounded-full bg-[var(--semantic-agree-bg)] px-2.5 py-0.5 text-[11px] font-semibold text-[var(--semantic-agree-text)]">
                     <ShieldCheck className="h-3.5 w-3.5" />
+                    {actor.authorship_status === 'claimed' ? 'Reviewed by this person' : 'Written by this person'}
                     {actor.verified_provider === 'x'
-                      ? `Verified via X${actor.verified_handle ? ` (${actor.verified_handle})` : ''}`
+                      ? ` · verified via X${actor.verified_handle ? ` (${actor.verified_handle})` : ''}`
                       : actor.verified_provider === 'github'
-                        ? `Verified via GitHub${actor.verified_handle ? ` (${actor.verified_handle})` : ''}`
+                        ? ` · verified via GitHub${actor.verified_handle ? ` (${actor.verified_handle})` : ''}`
                         : actor.verified_provider === 'google'
-                          ? 'Verified via Google'
-                          : 'Verified Author'}
+                          ? ' · verified via Google'
+                          : ''}
                   </span>
                 ) : (
                   <span className="rounded-full bg-[var(--bg-subtle)] px-2.5 py-0.5 text-[11px] font-medium text-[var(--ink-muted)]">
-                    Community-Mapped
+                    Drafted from public writing
                   </span>
                 )}
               </div>

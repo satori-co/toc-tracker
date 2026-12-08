@@ -12,6 +12,13 @@ import {
 import { SwimlaneCanvas } from '../components/SwimlaneCanvas';
 import { CompareInspectorDrawer } from '../components/CompareInspectorDrawer';
 
+/** Plain words for who wrote a map. Shown on every card so a reader never has to guess. */
+function authorshipLabel(status: string) {
+  if (status === 'self_authored') return 'Written by this person';
+  if (status === 'claimed') return 'Reviewed by this person';
+  return 'Drafted from public writing, not yet reviewed';
+}
+
 export function ExploreHome() {
   const navigate = useNavigate();
   const [actors, setActors] = useState<ActorCard[]>([]);
@@ -191,8 +198,9 @@ export function ExploreHome() {
               className="rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-2.5 py-1.5 text-xs text-[var(--ink-secondary)]"
             >
               <option value="">All Status</option>
-              <option value="self_authored">Verified Author</option>
-              <option value="community_draft">Community Draft</option>
+              <option value="self_authored">Written by the person</option>
+              <option value="claimed">Reviewed by the person</option>
+              <option value="community_draft">Drafted from public writing</option>
             </select>
           </div>
         </div>
@@ -275,7 +283,7 @@ export function ExploreHome() {
 
                   <div className="mt-4 flex items-center justify-between border-t border-[var(--border-hairline)] pt-3 text-[11px] text-[var(--ink-muted)]">
                     <span>
-                      {isVerified ? 'Self-authored' : 'Community draft'} · {actor.update_criteria_count} update{' '}
+                      {authorshipLabel(actor.authorship_status)} · {actor.update_criteria_count} update{' '}
                       {actor.update_criteria_count === 1 ? 'criterion' : 'criteria'}
                     </span>
                     <Link to={`/a/${actor.handle}`} className="font-semibold text-[var(--ink-primary)] hover:underline">

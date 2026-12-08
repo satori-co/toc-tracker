@@ -673,6 +673,24 @@ impl Repository for PostgresRepo {
                     .execute(&self.pool)
                     .await;
                 }
+                // Backfill the X handle that may claim this page, only while the page is still an
+                // unclaimed community draft with no handle. Never touches a claimed or self-authored page.
+                if let Some(h) = a.verified_handle.as_deref().map(str::trim).filter(|h| !h.is_empty()) {
+                    let _ = sqlx::query(
+                        r#"
+                        UPDATE actors
+                        SET verified_handle = $1, updated_at = NOW()
+                        WHERE id = $2
+                          AND owner_user_id IS NULL
+                          AND authorship_status = 'community_draft'
+                          AND (verified_handle IS NULL OR verified_handle = '')
+                        "#,
+                    )
+                    .bind(h)
+                    .bind(&a.id)
+                    .execute(&self.pool)
+                    .await;
+                }
                 skipped_actors += 1;
                 continue;
             }
