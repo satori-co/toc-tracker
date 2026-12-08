@@ -135,6 +135,8 @@ pub fn build_router(state: Arc<AppState>) -> Router {
         .route("/auth/x/callback", get(auth::x_oauth_callback))
         .route("/auth/github/start", get(auth::github_oauth_start))
         .route("/auth/github/callback", get(auth::github_oauth_callback))
+        .route("/auth/google/start", get(auth::google_oauth_start))
+        .route("/auth/google/callback", get(auth::google_oauth_callback))
         .route("/auth/magic", get(auth::magic_link_callback))
         // Dynamic OG PNG cards
         .route("/og/home.png", get(og_home_png))
@@ -786,6 +788,8 @@ async fn create_actor(
                 Some("x".into())
             } else if user.github_handle.is_some() {
                 Some("github".into())
+            } else if user.google_user_id.is_some() {
+                Some("google".into())
             } else {
                 Some("email".into())
             }
@@ -994,6 +998,8 @@ async fn claim_actor(
         "x".into()
     } else if user.github_handle.is_some() {
         "github".into()
+    } else if user.google_user_id.is_some() {
+        "google".into()
     } else {
         "email".into()
     });
@@ -2131,6 +2137,7 @@ mod tests {
             "title": "Alignment science is lagging behind capabilities"
         });
         let res = app
+            .clone()
             .oneshot(
                 Request::builder()
                     .method("POST")
@@ -2145,6 +2152,33 @@ mod tests {
         let sim_body: serde_json::Value =
             serde_json::from_slice(&to_bytes(res.into_body(), 1024 * 1024).await.unwrap()).unwrap();
         assert_eq!(sim_body[0]["concept"]["id"], "cpt_root_alignment_behind");
+
+        // 7. Auth providers includes google_oauth_enabled and /auth/google/start handles unconfigured gracefully
+        let providers_res = app
+            .clone()
+            .oneshot(
+                Request::builder()
+                    .uri("/api/v1/auth/providers")
+                    .body(Body::empty())
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
+        assert_eq!(providers_res.status(), StatusCode::OK);
+        let providers_json: serde_json::Value =
+            serde_json::from_slice(&to_bytes(providers_res.into_body(), 1024 * 1024).await.unwrap()).unwrap();
+        assert!(providers_json.get("google_oauth_enabled").and_then(|v| v.as_bool()).is_some());
+
+        let g_res = app
+            .oneshot(
+                Request::builder()
+                    .uri("/auth/google/start?next=%2Fstudio")
+                    .body(Body::empty())
+                    .unwrap(),
+            )
+            .await
+            .unwrap();
+        assert_eq!(g_res.status(), StatusCode::TEMPORARY_REDIRECT);
     }
 
     #[tokio::test]

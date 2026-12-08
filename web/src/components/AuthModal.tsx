@@ -19,6 +19,7 @@ export function AuthModal({ open, onClose, onSuccess }: AuthModalProps) {
   const [providers, setProviders] = useState({
     x_oauth_enabled: false,
     github_oauth_enabled: false,
+    google_oauth_enabled: false,
     magic_link_enabled: false,
     dev_email_login_enabled: true,
   });
@@ -35,7 +36,12 @@ export function AuthModal({ open, onClose, onSuccess }: AuthModalProps) {
 
   const currentPath = window.location.pathname + window.location.search;
   const nextUrl = encodeURIComponent(currentPath);
-  const hasOAuth = providers.x_oauth_enabled || providers.github_oauth_enabled;
+  const oauthCount = [
+    providers.google_oauth_enabled,
+    providers.x_oauth_enabled,
+    providers.github_oauth_enabled,
+  ].filter(Boolean).length;
+  const hasOAuth = oauthCount > 0;
   const showEmailForm = providers.magic_link_enabled || providers.dev_email_login_enabled;
 
   async function handleSubmit(e: React.FormEvent) {
@@ -87,7 +93,33 @@ export function AuthModal({ open, onClose, onSuccess }: AuthModalProps) {
 
         {hasOAuth && (
           <>
-            <div className={`mt-4 grid gap-2 ${providers.x_oauth_enabled && providers.github_oauth_enabled ? 'grid-cols-2' : 'grid-cols-1'}`}>
+            <div className={`mt-4 grid gap-2 ${oauthCount >= 2 ? 'grid-cols-2' : 'grid-cols-1'}`}>
+              {providers.google_oauth_enabled && (
+                <a
+                  href={`/auth/google/start?next=${nextUrl}`}
+                  className={`flex items-center justify-center gap-2 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-3 py-2.5 text-xs font-semibold text-[var(--ink-primary)] hover:bg-[var(--bg-subtle)] ${oauthCount === 3 ? 'col-span-2' : ''}`}
+                >
+                  <svg viewBox="0 0 24 24" className="h-3.5 w-3.5 shrink-0" aria-hidden="true">
+                    <path
+                      fill="#4285F4"
+                      d="M23.49 12.27c0-.79-.07-1.54-.2-2.27H12v4.51h6.47a5.53 5.53 0 0 1-2.4 3.63v3.02h3.88c2.27-2.09 3.54-5.17 3.54-8.89Z"
+                    />
+                    <path
+                      fill="#34A853"
+                      d="M12 24c3.24 0 5.95-1.07 7.94-2.91l-3.88-3.02c-1.07.72-2.45 1.15-4.06 1.15-3.12 0-5.77-2.11-6.72-4.95H1.27v3.12A12 12 0 0 0 12 24Z"
+                    />
+                    <path
+                      fill="#FBBC05"
+                      d="M5.28 14.27a7.2 7.2 0 0 1 0-4.54V6.61H1.27a12 12 0 0 0 0 10.78l4.01-3.12Z"
+                    />
+                    <path
+                      fill="#EA4335"
+                      d="M12 4.78c1.76 0 3.34.61 4.58 1.8l3.44-3.44C17.95 1.19 15.24 0 12 0A12 12 0 0 0 1.27 6.61l4.01 3.12C6.23 6.89 8.88 4.78 12 4.78Z"
+                    />
+                  </svg>
+                  Continue with Google
+                </a>
+              )}
               {providers.x_oauth_enabled && (
                 <a
                   href={`/auth/x/start?next=${nextUrl}`}
@@ -101,6 +133,13 @@ export function AuthModal({ open, onClose, onSuccess }: AuthModalProps) {
                   href={`/auth/github/start?next=${nextUrl}`}
                   className="flex items-center justify-center gap-2 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-3 py-2.5 text-xs font-semibold text-[var(--ink-primary)] hover:bg-[var(--bg-subtle)]"
                 >
+                  <svg viewBox="0 0 24 24" fill="currentColor" className="h-3.5 w-3.5 shrink-0" aria-hidden="true">
+                    <path
+                      fillRule="evenodd"
+                      clipRule="evenodd"
+                      d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z"
+                    />
+                  </svg>
                   Continue with GitHub
                 </a>
               )}
@@ -180,7 +219,7 @@ export function AuthModal({ open, onClose, onSuccess }: AuthModalProps) {
         ) : (
           !hasOAuth && (
             <p className="mt-4 rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs text-amber-900">
-              No sign-in provider configured yet. Set X OAuth, GitHub OAuth, or Resend API keys on the server.
+              No sign-in provider configured yet. Set Google OAuth, X OAuth, GitHub OAuth, or Resend API keys on the server.
             </p>
           )
         )}

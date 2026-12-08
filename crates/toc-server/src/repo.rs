@@ -17,6 +17,7 @@ pub struct UserRecord {
     pub x_handle: Option<String>,
     pub github_user_id: Option<String>,
     pub github_handle: Option<String>,
+    pub google_user_id: Option<String>,
     pub display_name: String,
     pub arweave_pubkey: String,
     pub encrypted_key_blob: String,
@@ -57,6 +58,7 @@ pub trait Repository: Send + Sync {
     async fn find_user_by_email(&self, email: &str) -> Result<Option<UserRecord>>;
     async fn find_user_by_x(&self, x_user_id: &str) -> Result<Option<UserRecord>>;
     async fn find_user_by_github(&self, github_user_id: &str) -> Result<Option<UserRecord>>;
+    async fn find_user_by_google(&self, google_user_id: &str) -> Result<Option<UserRecord>>;
 
     async fn create_session(&self, user_id: &str, token_hash: &str, expires_at: DateTime<Utc>) -> Result<()>;
     async fn get_user_by_session_hash(&self, token_hash: &str) -> Result<Option<UserRecord>>;
@@ -293,6 +295,15 @@ impl Repository for MemoryRepo {
             .cloned())
     }
 
+    async fn find_user_by_google(&self, google_user_id: &str) -> Result<Option<UserRecord>> {
+        let st = self.state.read().unwrap();
+        Ok(st
+            .users
+            .values()
+            .find(|u| u.google_user_id.as_deref() == Some(google_user_id))
+            .cloned())
+    }
+
     async fn create_session(&self, user_id: &str, token_hash: &str, expires_at: DateTime<Utc>) -> Result<()> {
         let mut st = self.state.write().unwrap();
         st.sessions
@@ -498,6 +509,7 @@ impl PostgresRepo {
             x_handle: r.try_get("x_handle")?,
             github_user_id: r.try_get("github_user_id")?,
             github_handle: r.try_get("github_handle")?,
+            google_user_id: r.try_get("google_user_id").ok().flatten(),
             display_name: r.try_get("display_name")?,
             arweave_pubkey: r.try_get("arweave_pubkey")?,
             encrypted_key_blob: r.try_get("encrypted_key_blob")?,
@@ -941,12 +953,14 @@ impl Repository for PostgresRepo {
     async fn upsert_user(&self, user: UserRecord) -> Result<UserRecord> {
         sqlx::query(
             r#"
-            INSERT INTO users (id, email, x_user_id, x_handle, github_user_id, github_handle, display_name, arweave_pubkey, encrypted_key_blob, created_at)
-            VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)
+            INSERT INTO users (id, email, x_user_id, x_handle, github_user_id, github_handle, google_user_id, display_name, arweave_pubkey, encrypted_key_blob, created_at)
+            VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11)
             ON CONFLICT (id) DO UPDATE SET
+                email = COALESCE(EXCLUDED.email, users.email),
                 display_name = EXCLUDED.display_name,
                 x_handle = COALESCE(EXCLUDED.x_handle, users.x_handle),
-                github_handle = COALESCE(EXCLUDED.github_handle, users.github_handle)
+                github_handle = COALESCE(EXCLUDED.github_handle, users.github_handle),
+                google_user_id = COALESCE(EXCLUDED.google_user_id, users.google_user_id)
             "#,
         )
         .bind(&user.id)
@@ -955,6 +969,7 @@ impl Repository for PostgresRepo {
         .bind(&user.x_handle)
         .bind(&user.github_user_id)
         .bind(&user.github_handle)
+        .bind(&user.google_user_id)
         .bind(&user.display_name)
         .bind(&user.arweave_pubkey)
         .bind(&user.encrypted_key_blob)
@@ -991,6 +1006,14 @@ impl Repository for PostgresRepo {
     async fn find_user_by_github(&self, github_user_id: &str) -> Result<Option<UserRecord>> {
         let row = sqlx::query("SELECT * FROM users WHERE github_user_id = $1")
             .bind(github_user_id)
+            .fetch_optional(&self.pool)
+            .await?;
+        row.as_ref().map(Self::row_to_user).transpose()
+    }
+
+    async fn find_user_by_google(&self, google_user_id: &str) -> Result<Option<UserRecord>> {
+        let row = sqlx::query("SELECT * FROM users WHERE google_user_id = $1")
+            .bind(google_user_id)
             .fetch_optional(&self.pool)
             .await?;
         row.as_ref().map(Self::row_to_user).transpose()

@@ -244,7 +244,13 @@ export function ActorProfile({ user, isAdmin = false, onOpenAuth }: ActorProfile
                   <span className="inline-flex items-center gap-1 rounded-full bg-[var(--semantic-agree-bg)] px-2.5 py-0.5 text-[11px] font-semibold text-[var(--semantic-agree-text)]">
                     <ShieldCheck className="h-3.5 w-3.5" />
                     {actor.authorship_status === 'claimed' ? 'Reviewed by this person' : 'Written by this person'}
-                    {actor.verified_provider === 'x' && actor.verified_handle ? ` · verified via X (${actor.verified_handle})` : ''}
+                    {actor.verified_provider === 'x'
+                      ? ` · verified via X${actor.verified_handle ? ` (${actor.verified_handle})` : ''}`
+                      : actor.verified_provider === 'github'
+                        ? ` · verified via GitHub${actor.verified_handle ? ` (${actor.verified_handle})` : ''}`
+                        : actor.verified_provider === 'google'
+                          ? ' · verified via Google'
+                          : ''}
                   </span>
                 ) : (
                   <span className="rounded-full bg-[var(--bg-subtle)] px-2.5 py-0.5 text-[11px] font-medium text-[var(--ink-muted)]">

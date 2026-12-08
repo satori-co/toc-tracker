@@ -242,6 +242,7 @@ export const api = {
     return apiFetch<{
       x_oauth_enabled: boolean;
       github_oauth_enabled: boolean;
+      google_oauth_enabled: boolean;
       magic_link_enabled: boolean;
       dev_email_login_enabled: boolean;
     }>('/api/v1/auth/providers');
