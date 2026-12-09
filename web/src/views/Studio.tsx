@@ -39,6 +39,7 @@ import {
 import { CredencePicker } from '../components/CredencePicker';
 import { SwimlaneCanvas } from '../components/SwimlaneCanvas';
 import { CreateFromDocsPanel } from '../components/CreateFromDocsPanel';
+import { GROUP_TAG_PREFIX, groupNames, groupSlug, readPendingGroup, resolveGroupName, savePendingGroup } from '../lib/groups';
 
 interface StudioProps {
   user: PublicUser | null;
@@ -138,6 +139,7 @@ export function Studio({ user, onOpenAuth, onPublished }: StudioProps) {
   const forkHandle = searchParams.get('fork');
   const editHandle = searchParams.get('edit');
   const claimHandle = searchParams.get('claim');
+  const groupParam = searchParams.get('group');
   const claimMode = searchParams.get('mode'); // 'augment' | 'wipe'
   const targetExistingHandle = claimHandle || editHandle;
   const draftStorageKey = `toc_studio_draft:v1:${
@@ -190,6 +192,8 @@ export function Studio({ user, onOpenAuth, onPublished }: StudioProps) {
 
   // Step 1 AI Create from Documents panel
   const [showAiPanel, setShowAiPanel] = useState(false);
+  const [showPersonPicker, setShowPersonPicker] = useState(false);
+  const [personQuery, setPersonQuery] = useState('');
   const [aiNotice, setAiNotice] = useState<string | null>(null);
 
   // Step 2 type-first combobox + credence state
@@ -207,6 +211,8 @@ export function Studio({ user, onOpenAuth, onPublished }: StudioProps) {
   const [actorContact, setActorContact] = useState('');
   const [essayMarkdown, setEssayMarkdown] = useState('');
   const [actorKind, setActorKind] = useState<'individual' | 'organization'>('individual');
+  // Group this map belongs to (a cohort, an organization). Set by a join link or typed at publish.
+  const [groupName, setGroupName] = useState(() => (groupParam ? '' : readPendingGroup()));
   const [changelogNote, setChangelogNote] = useState('');
   const [liveMatch, setLiveMatch] = useState<LiveMatchResponse | null>(null);
   const [lintChecks, setLintChecks] = useState<EpistemicCheckItem[]>([]);
@@ -232,6 +238,18 @@ export function Studio({ user, onOpenAuth, onPublished }: StudioProps) {
       ([archs, acts, cpts]) => {
         setArchetypes(archs);
         setActors(acts);
+        if (groupParam) {
+          const slug = groupSlug(groupParam);
+          if (slug) {
+            // Use the spelling members already use. For a brand-new group, keep what the link says
+            // if it spells a name ("BlueDot Sprint"), or make one from the slug.
+            const hasMembers = acts.some((x) => groupNames(x.tags).some((n) => groupSlug(n) === slug));
+            const typed = groupParam.trim().slice(0, 40);
+            const name = hasMembers || typed === slug ? resolveGroupName(slug, acts) : typed;
+            setGroupName(name);
+            savePendingGroup(name);
+          }
+        }
         const cmap: Record<string, Concept> = {};
         for (const c of cpts) cmap[c.id] = c;
         setConceptsMap(cmap);
@@ -289,6 +307,10 @@ export function Studio({ user, onOpenAuth, onPublished }: StudioProps) {
           setActorStance(res.actor.one_line_stance ?? '');
           setActorContact(res.actor.contact_preference ?? '');
           setActorKind(res.actor.kind);
+          if (!groupParam) {
+            const existing = groupNames(res.actor.tags)[0];
+            if (existing) setGroupName(existing);
+          }
           if (claimMode !== 'wipe' && res.primary_snapshot) {
             setSummary(res.primary_snapshot.summary);
             setEssayMarkdown(res.primary_snapshot.essay_markdown ?? res.actor.essay_markdown ?? '');
@@ -820,6 +842,7 @@ export function Studio({ user, onOpenAuth, onPublished }: StudioProps) {
       }));
 
     setPublishing(true);
+    let groupSaved = false;
     try {
       if (claimHandle) {
         await api.claimActor(claimHandle, user?.x_handle ?? undefined);
@@ -834,7 +857,9 @@ export function Studio({ user, onOpenAuth, onPublished }: StudioProps) {
             one_line_stance: actorStance.trim() || undefined,
             contact_preference: actorContact.trim() || undefined,
             authorship_status: 'self_authored',
+            tags: groupName.trim() ? [`${GROUP_TAG_PREFIX}${groupName.trim()}`] : undefined,
           });
+          groupSaved = true;
         }
       }
 
@@ -854,6 +879,19 @@ export function Studio({ user, onOpenAuth, onPublished }: StudioProps) {
         edges: cleanEdges,
         update_criteria: cleanCriteria,
       });
+
+      // An existing page: set its group now. A failure here should not block the publish.
+      if (!groupSaved) {
+        const finalHandle = targetExistingHandle ?? cleanHandle;
+        const current = actors.find((x) => x.handle.toLowerCase() === finalHandle.toLowerCase());
+        const before = groupNames(current?.tags)[0] ?? '';
+        if (groupName.trim() !== before) {
+          await api
+            .updateProfile(finalHandle, { groups: groupName.trim() ? [groupName.trim()] : [] })
+            .catch(() => undefined);
+        }
+      }
+      savePendingGroup('');
 
       clearSavedDraft();
       onPublished?.();
@@ -1331,20 +1369,34 @@ export function Studio({ user, onOpenAuth, onPublished }: StudioProps) {
               New Theory of Change
             </h1>
 
-            {/* Primary 2 fast paths */}
-            <div className="mt-5 grid gap-3 sm:grid-cols-2">
+            {/* Primary 3 fast paths */}
+            <div className="mt-5 grid gap-3 sm:grid-cols-3">
+              <button
+                onClick={() => setShowPersonPicker((v) => !v)}
+                aria-expanded={showPersonPicker}
+                className="group flex flex-col justify-between rounded-2xl border-2 border-[var(--ink-primary)] bg-[var(--ink-primary)] p-5 text-left text-white transition hover:opacity-95"
+              >
+                <div className="flex items-center justify-between">
+                  <span className="text-base font-bold">Start from someone's map</span>
+                  <ArrowRight className="h-4 w-4 transition group-hover:translate-x-0.5" />
+                </div>
+                <p className="mt-1.5 text-xs text-zinc-300">
+                  Pick a person or organization, copy their map, and change the parts you disagree with.
+                </p>
+              </button>
+
               <button
                 onClick={() => {
                   setStep(2);
                   setTimeout(() => inputRef.current?.focus(), 60);
                 }}
-                className="group flex flex-col justify-between rounded-2xl border-2 border-[var(--ink-primary)] bg-[var(--ink-primary)] p-5 text-left text-white transition hover:opacity-95"
+                className="group flex flex-col justify-between rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-canvas)] p-5 text-left transition hover:border-[var(--ink-primary)] hover:bg-[var(--bg-surface)]"
               >
                 <div className="flex items-center justify-between">
-                  <span className="text-base font-bold">Blank canvas</span>
-                  <ArrowRight className="h-4 w-4 transition group-hover:translate-x-0.5" />
+                  <span className="text-base font-bold text-[var(--ink-primary)]">Blank canvas</span>
+                  <ArrowRight className="h-4 w-4 text-[var(--ink-muted)] transition group-hover:translate-x-0.5 group-hover:text-[var(--ink-primary)]" />
                 </div>
-                <p className="mt-1.5 text-xs text-zinc-300">
+                <p className="mt-1.5 text-xs text-[var(--ink-secondary)]">
                   Write your own nodes, pull common claims, and connect edges directly.
                 </p>
               </button>
@@ -1365,6 +1417,56 @@ export function Studio({ user, onOpenAuth, onPublished }: StudioProps) {
                 </p>
               </button>
             </div>
+
+            {showPersonPicker && (
+              <div className="mt-3 rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-canvas)] p-4">
+                <input
+                  type="search"
+                  autoFocus
+                  value={personQuery}
+                  onChange={(e) => setPersonQuery(e.target.value)}
+                  placeholder="Search by name or organization"
+                  aria-label="Search maps to start from"
+                  className="w-full rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-3 py-2 text-sm text-[var(--ink-primary)] outline-none focus:border-[var(--ink-primary)]"
+                />
+                {actors.length === 0 ? (
+                  <p className="mt-3 text-xs text-[var(--ink-muted)]">No maps to start from yet.</p>
+                ) : (
+                  <div className="mt-3 grid max-h-72 gap-2 overflow-y-auto sm:grid-cols-2">
+                    {actors
+                      .filter((a) => {
+                        const q = personQuery.trim().toLowerCase();
+                        if (!q) return true;
+                        return `${a.display_name} ${a.role_or_affiliation ?? ''}`.toLowerCase().includes(q);
+                      })
+                      .sort((a, b) => a.display_name.localeCompare(b.display_name))
+                      .map((a) => (
+                        <button
+                          key={a.id}
+                          type="button"
+                          onClick={() => {
+                            if (nodes.length > 0 && !window.confirm(`Replace your current draft with a copy of ${a.display_name}'s map?`)) {
+                              return;
+                            }
+                            navigate(`/studio?fork=${encodeURIComponent(a.handle)}`);
+                          }}
+                          className="rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-3 text-left transition hover:border-[var(--ink-primary)]"
+                        >
+                          <div className="text-xs font-bold text-[var(--ink-primary)]">{a.display_name}</div>
+                          {a.one_line_stance && (
+                            <p className="mt-1 line-clamp-2 text-[11px] leading-relaxed text-[var(--ink-secondary)]">
+                              {a.one_line_stance}
+                            </p>
+                          )}
+                        </button>
+                      ))}
+                  </div>
+                )}
+                <p className="mt-3 text-[11px] text-[var(--ink-muted)]">
+                  You get your own copy. Their map does not change.
+                </p>
+              </div>
+            )}
 
             {/* Archetype templates */}
             <div className="mt-7 border-t border-[var(--border-hairline)] pt-5">
@@ -1390,27 +1492,6 @@ export function Studio({ user, onOpenAuth, onPublished }: StudioProps) {
               </div>
             </div>
 
-            {actors.length > 0 && (
-              <div className="mt-5 flex flex-wrap items-center gap-2 border-t border-[var(--border-hairline)] pt-4">
-                <span className="text-xs text-[var(--ink-muted)]">Or fork an existing map:</span>
-                {actors.slice(0, 6).map((a) => (
-                  <button
-                    key={a.id}
-                    type="button"
-                    onClick={() => {
-                      if (nodes.length > 0 && !window.confirm(`Replace your current draft with a fork of ${a.display_name}?`)) {
-                        return;
-                      }
-                      navigate(`/studio?fork=${encodeURIComponent(a.handle)}`);
-                    }}
-                    className="inline-flex items-center gap-1 rounded-full border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-2.5 py-1 text-xs font-medium hover:bg-[var(--bg-subtle)]"
-                  >
-                    <GitFork className="h-3 w-3" />
-                    {a.display_name}
-                  </button>
-                ))}
-              </div>
-            )}
           </div>
         </section>
       )}
@@ -2241,6 +2322,27 @@ export function Studio({ user, onOpenAuth, onPublished }: StudioProps) {
                           placeholder="e.g. DM on X for crux debates; open to eval collabs"
                           className="w-full rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-2.5 py-1.5 text-xs"
                         />
+                      </div>
+                      <div>
+                        <label className="mb-1 block text-[11px] font-semibold text-[var(--ink-secondary)]">
+                          Group (optional)
+                        </label>
+                        <input
+                          type="text"
+                          value={groupName}
+                          maxLength={40}
+                          onChange={(e) => {
+                            setGroupName(e.target.value);
+                            savePendingGroup(e.target.value);
+                          }}
+                          placeholder="e.g. your cohort, organization or conference"
+                          className="w-full rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-2.5 py-1.5 text-xs"
+                        />
+                        <p className="mt-1 text-[11px] text-[var(--ink-muted)]">
+                          {groupName.trim()
+                            ? `Your map will also appear at toctracker.com/group/${groupSlug(groupName)}`
+                            : 'Maps with the same group name share one page.'}
+                        </p>
                       </div>
                     </>
                   )}

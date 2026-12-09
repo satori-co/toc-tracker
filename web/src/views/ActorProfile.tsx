@@ -17,6 +17,7 @@ import {
   X,
 } from 'lucide-react';
 import { api, type ClaimLinkStatus } from '../api/client';
+import { groupNames, groupSlug } from '../lib/groups';
 import {
   STAGES,
   credencePill,
@@ -428,9 +429,7 @@ export function ActorProfile({ user, isAdmin = false, onOpenAuth }: ActorProfile
                         ? ` · verified via GitHub${actor.verified_handle ? ` (${actor.verified_handle})` : ''}`
                         : actor.verified_provider === 'google'
                           ? ' · verified via Google'
-                          : actor.verified_provider === 'claim_link'
-                            ? ' · claimed with a private link'
-                            : ''}
+                          : ''}
                   </span>
                 ) : (
                   <span className="rounded-full bg-[var(--bg-subtle)] px-2.5 py-0.5 text-[11px] font-medium text-[var(--ink-muted)]">
@@ -439,6 +438,19 @@ export function ActorProfile({ user, isAdmin = false, onOpenAuth }: ActorProfile
                 )}
               </div>
               <p className="mt-0.5 text-xs text-[var(--ink-secondary)]">{actor.role_or_affiliation}</p>
+              {groupNames(actor.tags).length > 0 && (
+                <p className="mt-1 text-xs text-[var(--ink-secondary)]">
+                  Group:{' '}
+                  {groupNames(actor.tags).map((g, i) => (
+                    <span key={g}>
+                      {i > 0 ? ', ' : ''}
+                      <Link to={`/group/${groupSlug(g)}`} className="font-semibold underline">
+                        {g}
+                      </Link>
+                    </span>
+                  ))}
+                </p>
+              )}
               {actor.one_line_stance && (
                 <p className="mt-1.5 text-xs font-semibold text-[var(--ink-primary)]">
                   Stance: <span className="font-normal text-[var(--ink-secondary)]">{actor.one_line_stance}</span>
