@@ -135,6 +135,7 @@ export const api = {
       essay_markdown?: string;
       references?: ReferenceLink[];
       bio_url?: string;
+      groups?: string[];
     }
   ) {
     return apiFetch<Actor>(`/api/v1/actors/${encodeURIComponent(handle)}/profile`, {

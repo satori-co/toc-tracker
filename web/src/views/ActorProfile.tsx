@@ -17,6 +17,7 @@ import {
   X,
 } from 'lucide-react';
 import { api } from '../api/client';
+import { groupNames, groupSlug } from '../lib/groups';
 import {
   STAGES,
   credencePill,
@@ -259,6 +260,19 @@ export function ActorProfile({ user, isAdmin = false, onOpenAuth }: ActorProfile
                 )}
               </div>
               <p className="mt-0.5 text-xs text-[var(--ink-secondary)]">{actor.role_or_affiliation}</p>
+              {groupNames(actor.tags).length > 0 && (
+                <p className="mt-1 text-xs text-[var(--ink-secondary)]">
+                  Group:{' '}
+                  {groupNames(actor.tags).map((g, i) => (
+                    <span key={g}>
+                      {i > 0 ? ', ' : ''}
+                      <Link to={`/group/${groupSlug(g)}`} className="font-semibold underline">
+                        {g}
+                      </Link>
+                    </span>
+                  ))}
+                </p>
+              )}
               {actor.one_line_stance && (
                 <p className="mt-1.5 text-xs font-semibold text-[var(--ink-primary)]">
                   Stance: <span className="font-normal text-[var(--ink-secondary)]">{actor.one_line_stance}</span>

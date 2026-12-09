@@ -807,14 +807,26 @@ async fn create_actor(
             None
         },
         primary_snapshot_id: None,
-        tags: req
-            .tags
-            .unwrap_or_default()
-            .into_iter()
-            .take(8)
-            .map(|t| t.trim().chars().take(32).collect())
-            .filter(|t: &String| !t.is_empty())
-            .collect(),
+        tags: {
+            let raw = req.tags.unwrap_or_default();
+            let (group_tags, other): (Vec<String>, Vec<String>) = raw
+                .into_iter()
+                .partition(|t| t.trim().to_ascii_lowercase().starts_with(GROUP_TAG_PREFIX));
+            let mut tags: Vec<String> = other
+                .into_iter()
+                .take(8)
+                .map(|t| t.trim().chars().take(32).collect())
+                .filter(|t: &String| !t.is_empty())
+                .collect();
+            set_group_tags(
+                &mut tags,
+                group_tags
+                    .into_iter()
+                    .map(|t| t.trim()[GROUP_TAG_PREFIX.len()..].to_string())
+                    .collect(),
+            );
+            tags
+        },
         created_at: Utc::now(),
     };
 
@@ -1022,6 +1034,41 @@ struct UpdateProfileRequest {
     essay_markdown: Option<String>,
     references: Option<Vec<ReferenceLink>>,
     bio_url: Option<String>,
+    /// Group names this page belongs to (e.g. a cohort or an organization). When present, it
+    /// replaces the page's current groups. Other tags are left alone.
+    groups: Option<Vec<String>>,
+}
+
+/// Groups are stored as tags of the form `group:<name>`.
+const GROUP_TAG_PREFIX: &str = "group:";
+
+fn clean_group_name(raw: &str) -> Option<String> {
+    let name: String = raw
+        .chars()
+        .filter(|c| !c.is_control())
+        .collect::<String>()
+        .split_whitespace()
+        .collect::<Vec<_>>()
+        .join(" ")
+        .chars()
+        .take(40)
+        .collect();
+    let name = name.trim().to_string();
+    if name.is_empty() { None } else { Some(name) }
+}
+
+/// Replace the `group:` tags on a page with the given names (at most 3). Other tags stay.
+fn set_group_tags(tags: &mut Vec<String>, groups: Vec<String>) {
+    tags.retain(|t| !t.to_ascii_lowercase().starts_with(GROUP_TAG_PREFIX));
+    let mut seen: Vec<String> = Vec::new();
+    for g in groups.iter().filter_map(|g| clean_group_name(g)).take(3) {
+        let key = g.to_lowercase();
+        if seen.contains(&key) {
+            continue;
+        }
+        seen.push(key);
+        tags.push(format!("{GROUP_TAG_PREFIX}{g}"));
+    }
 }
 
 async fn update_actor_profile(
@@ -1079,6 +1126,10 @@ async fn update_actor_profile(
         } else {
             return Err((StatusCode::BAD_REQUEST, "Website URL must start with https:// or http://".into()));
         };
+    }
+
+    if let Some(groups) = req.groups {
+        set_group_tags(&mut actor.tags, groups);
     }
 
     let saved = state.repo.upsert_actor(actor).await.map_err(internal_err)?;
@@ -2207,5 +2258,20 @@ mod tests {
         let tx_id = adapter.publish(&env).await.expect("Turbo upload failed");
         println!("LIVE ARWEAVE TX: https://arweave.net/{tx_id}");
         assert_eq!(tx_id.len(), 43);
+    }
+
+    #[test]
+    fn group_tags_replace_only_groups() {
+        let mut tags = vec!["policy-and-governance".to_string(), "group:Old Cohort".to_string()];
+        set_group_tags(
+            &mut tags,
+            vec!["  BlueDot   Sprint ".into(), "bluedot sprint".into(), "".into(), "x".repeat(60)],
+        );
+        assert_eq!(tags[0], "policy-and-governance");
+        assert_eq!(tags[1], "group:BlueDot Sprint");
+        assert_eq!(tags[2], format!("group:{}", "x".repeat(40)));
+        assert_eq!(tags.len(), 3);
+        set_group_tags(&mut tags, vec![]);
+        assert_eq!(tags, vec!["policy-and-governance".to_string()]);
     }
 }

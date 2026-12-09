@@ -8,6 +8,7 @@ import { ErrorBoundary } from './components/ErrorBoundary';
 import { ExploreHome } from './views/ExploreHome';
 import { ActorProfile } from './views/ActorProfile';
 import { CompareDiff } from './views/CompareDiff';
+import { GroupPage } from './views/GroupPage';
 import { ConceptExplorer } from './views/ConceptExplorer';
 import { CruxesDirectory } from './views/CruxesDirectory';
 import { MyProfile } from './views/MyProfile';
@@ -69,6 +70,7 @@ export function App() {
                 />
               }
             />
+            <Route path="/group/:slug" element={<GroupPage />} />
             <Route path="/compare" element={<CompareDiff />} />
             <Route path="/cruxes" element={<CruxesDirectory />} />
             <Route path="/concept/:rootId" element={<ConceptExplorer />} />
