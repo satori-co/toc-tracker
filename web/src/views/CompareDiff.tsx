@@ -167,7 +167,7 @@ export function CompareDiff() {
                 drafts.length === 2 ? 'Both maps are' : `${drafts[0].display_name}\u2019s map is`;
               return (
                 <p className="rounded-lg border border-amber-200 bg-amber-50 px-3 py-1.5 font-medium text-amber-900">
-                  {who} a best guess from public writing, not yet reviewed by the person.
+                  {who} community-written, not yet reviewed by the person.
                 </p>
               );
             })()}
