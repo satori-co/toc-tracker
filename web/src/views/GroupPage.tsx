@@ -94,7 +94,13 @@ export function GroupPage() {
                   {a.one_line_stance}
                 </p>
               )}
-              <div className="mt-3 text-[11px] text-[var(--ink-muted)]">{authorshipLabel(a.authorship_status)}</div>
+              {a.authorship_status === 'community_draft' ? (
+                <div className="mt-3 inline-block rounded-full border border-amber-300 bg-[var(--semantic-crux-bg)] px-2 py-0.5 text-[11px] font-semibold text-[var(--semantic-crux-text)]">
+                  Best guess from public writing. Not yet reviewed.
+                </div>
+              ) : (
+                <div className="mt-3 text-[11px] font-semibold text-sky-700">{authorshipLabel(a.authorship_status)}</div>
+              )}
             </Link>
           ))}
         </section>

@@ -225,10 +225,18 @@ export function ExploreHome() {
                       : 'border-[var(--border-hairline)] hover:border-[var(--border-strong)] hover:shadow-xs'
                   }`}
                 >
-                  {/* Subtle top identity color bar */}
-                  <div className="absolute inset-x-0 top-0 h-1" style={{ backgroundColor: pal.accent }} />
+                  {/* Subtle top identity color bar on pages the person wrote or reviewed */}
+                  {isVerified && (
+                    <div className="absolute inset-x-0 top-0 h-1" style={{ backgroundColor: pal.accent }} />
+                  )}
 
                   <div>
+                    {/* Drafts get the same yellow as the banner on the profile page */}
+                    {!isVerified && (
+                      <div className="-mx-5 -mt-5 mb-3 border-b border-amber-300 bg-[var(--semantic-crux-bg)] px-5 py-2 text-[11px] font-semibold leading-snug text-[var(--semantic-crux-text)]">
+                        Best guess from public writing. Not yet reviewed by this person.
+                      </div>
+                    )}
                     <div className="flex items-start justify-between gap-3 pt-1">
                       <Link to={`/a/${actor.handle}`} className="flex items-center gap-3">
                         <div
@@ -283,7 +291,10 @@ export function ExploreHome() {
 
                   <div className="mt-4 flex items-center justify-between border-t border-[var(--border-hairline)] pt-3 text-[11px] text-[var(--ink-muted)]">
                     <span>
-                      {authorshipLabel(actor.authorship_status)} · {actor.update_criteria_count} update{' '}
+                      {isVerified && (
+                        <span className="font-semibold text-sky-700">{authorshipLabel(actor.authorship_status)} · </span>
+                      )}
+                      {actor.update_criteria_count} update{' '}
                       {actor.update_criteria_count === 1 ? 'criterion' : 'criteria'}
                     </span>
                     <Link to={`/a/${actor.handle}`} className="font-semibold text-[var(--ink-primary)] hover:underline">

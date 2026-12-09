@@ -432,8 +432,8 @@ export function ActorProfile({ user, isAdmin = false, onOpenAuth }: ActorProfile
                           : ''}
                   </span>
                 ) : (
-                  <span className="rounded-full bg-[var(--bg-subtle)] px-2.5 py-0.5 text-[11px] font-medium text-[var(--ink-muted)]">
-                    Drafted from public writing
+                  <span className="rounded-full border border-amber-300 bg-[var(--semantic-crux-bg)] px-2.5 py-0.5 text-[11px] font-semibold text-[var(--semantic-crux-text)]">
+                    Not yet reviewed by this person
                   </span>
                 )}
               </div>
