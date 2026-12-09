@@ -39,6 +39,7 @@ import {
 import { CredencePicker } from '../components/CredencePicker';
 import { SwimlaneCanvas } from '../components/SwimlaneCanvas';
 import { CreateFromDocsPanel } from '../components/CreateFromDocsPanel';
+import { GROUP_TAG_PREFIX, groupNames, groupSlug, readPendingGroup, resolveGroupName, savePendingGroup } from '../lib/groups';
 
 interface StudioProps {
   user: PublicUser | null;
@@ -138,6 +139,7 @@ export function Studio({ user, onOpenAuth, onPublished }: StudioProps) {
   const forkHandle = searchParams.get('fork');
   const editHandle = searchParams.get('edit');
   const claimHandle = searchParams.get('claim');
+  const groupParam = searchParams.get('group');
   const claimMode = searchParams.get('mode'); // 'augment' | 'wipe'
   const targetExistingHandle = claimHandle || editHandle;
   const draftStorageKey = `toc_studio_draft:v1:${
@@ -209,6 +211,8 @@ export function Studio({ user, onOpenAuth, onPublished }: StudioProps) {
   const [actorContact, setActorContact] = useState('');
   const [essayMarkdown, setEssayMarkdown] = useState('');
   const [actorKind, setActorKind] = useState<'individual' | 'organization'>('individual');
+  // Group this map belongs to (a cohort, an organization). Set by a join link or typed at publish.
+  const [groupName, setGroupName] = useState(() => (groupParam ? '' : readPendingGroup()));
   const [changelogNote, setChangelogNote] = useState('');
   const [liveMatch, setLiveMatch] = useState<LiveMatchResponse | null>(null);
   const [lintChecks, setLintChecks] = useState<EpistemicCheckItem[]>([]);
@@ -234,6 +238,18 @@ export function Studio({ user, onOpenAuth, onPublished }: StudioProps) {
       ([archs, acts, cpts]) => {
         setArchetypes(archs);
         setActors(acts);
+        if (groupParam) {
+          const slug = groupSlug(groupParam);
+          if (slug) {
+            // Use the spelling members already use. For a brand-new group, keep what the link says
+            // if it spells a name ("BlueDot Sprint"), or make one from the slug.
+            const hasMembers = acts.some((x) => groupNames(x.tags).some((n) => groupSlug(n) === slug));
+            const typed = groupParam.trim().slice(0, 40);
+            const name = hasMembers || typed === slug ? resolveGroupName(slug, acts) : typed;
+            setGroupName(name);
+            savePendingGroup(name);
+          }
+        }
         const cmap: Record<string, Concept> = {};
         for (const c of cpts) cmap[c.id] = c;
         setConceptsMap(cmap);
@@ -291,6 +307,10 @@ export function Studio({ user, onOpenAuth, onPublished }: StudioProps) {
           setActorStance(res.actor.one_line_stance ?? '');
           setActorContact(res.actor.contact_preference ?? '');
           setActorKind(res.actor.kind);
+          if (!groupParam) {
+            const existing = groupNames(res.actor.tags)[0];
+            if (existing) setGroupName(existing);
+          }
           if (claimMode !== 'wipe' && res.primary_snapshot) {
             setSummary(res.primary_snapshot.summary);
             setEssayMarkdown(res.primary_snapshot.essay_markdown ?? res.actor.essay_markdown ?? '');
@@ -822,6 +842,7 @@ export function Studio({ user, onOpenAuth, onPublished }: StudioProps) {
       }));
 
     setPublishing(true);
+    let groupSaved = false;
     try {
       if (claimHandle) {
         await api.claimActor(claimHandle, user?.x_handle ?? undefined);
@@ -836,7 +857,9 @@ export function Studio({ user, onOpenAuth, onPublished }: StudioProps) {
             one_line_stance: actorStance.trim() || undefined,
             contact_preference: actorContact.trim() || undefined,
             authorship_status: 'self_authored',
+            tags: groupName.trim() ? [`${GROUP_TAG_PREFIX}${groupName.trim()}`] : undefined,
           });
+          groupSaved = true;
         }
       }
 
@@ -856,6 +879,19 @@ export function Studio({ user, onOpenAuth, onPublished }: StudioProps) {
         edges: cleanEdges,
         update_criteria: cleanCriteria,
       });
+
+      // An existing page: set its group now. A failure here should not block the publish.
+      if (!groupSaved) {
+        const finalHandle = targetExistingHandle ?? cleanHandle;
+        const current = actors.find((x) => x.handle.toLowerCase() === finalHandle.toLowerCase());
+        const before = groupNames(current?.tags)[0] ?? '';
+        if (groupName.trim() !== before) {
+          await api
+            .updateProfile(finalHandle, { groups: groupName.trim() ? [groupName.trim()] : [] })
+            .catch(() => undefined);
+        }
+      }
+      savePendingGroup('');
 
       clearSavedDraft();
       onPublished?.();
@@ -2286,6 +2322,27 @@ export function Studio({ user, onOpenAuth, onPublished }: StudioProps) {
                           placeholder="e.g. DM on X for crux debates; open to eval collabs"
                           className="w-full rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-2.5 py-1.5 text-xs"
                         />
+                      </div>
+                      <div>
+                        <label className="mb-1 block text-[11px] font-semibold text-[var(--ink-secondary)]">
+                          Group (optional)
+                        </label>
+                        <input
+                          type="text"
+                          value={groupName}
+                          maxLength={40}
+                          onChange={(e) => {
+                            setGroupName(e.target.value);
+                            savePendingGroup(e.target.value);
+                          }}
+                          placeholder="e.g. your cohort, organization or conference"
+                          className="w-full rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-2.5 py-1.5 text-xs"
+                        />
+                        <p className="mt-1 text-[11px] text-[var(--ink-muted)]">
+                          {groupName.trim()
+                            ? `Your map will also appear at toctracker.com/group/${groupSlug(groupName)}`
+                            : 'Maps with the same group name share one page.'}
+                        </p>
                       </div>
                     </>
                   )}
