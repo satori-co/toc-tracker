@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import {
   BookOpen,
   Check,
@@ -16,7 +16,7 @@ import {
   UserCheck,
   X,
 } from 'lucide-react';
-import { api } from '../api/client';
+import { api, type ClaimLinkStatus } from '../api/client';
 import { groupNames, groupSlug } from '../lib/groups';
 import {
   STAGES,
@@ -39,6 +39,34 @@ interface ActorProfileProps {
   onOpenAuth: () => void;
 }
 
+// A private claim link (?claim=<token>) is kept in localStorage per page, so it survives the
+// sign-in redirect (X, GitHub, Google) and an email sign-in link that opens in a new tab.
+const claimTokenKey = (handle: string) => `toc_claim_token:${handle.toLowerCase()}`;
+
+function readClaimToken(handle: string): string | null {
+  try {
+    return localStorage.getItem(claimTokenKey(handle));
+  } catch {
+    return null;
+  }
+}
+
+function saveClaimToken(handle: string, token: string) {
+  try {
+    localStorage.setItem(claimTokenKey(handle), token);
+  } catch {
+    // Private mode etc.: the token still works for this visit.
+  }
+}
+
+function forgetClaimToken(handle: string) {
+  try {
+    localStorage.removeItem(claimTokenKey(handle));
+  } catch {
+    // ignore
+  }
+}
+
 function githubIssueUrl(title: string, body: string) {
   return `https://github.com/satori-co/toc-tracker/issues/new?title=${encodeURIComponent(title)}&body=${encodeURIComponent(body)}`;
 }
@@ -46,6 +74,7 @@ function githubIssueUrl(title: string, body: string) {
 export function ActorProfile({ user, isAdmin = false, onOpenAuth }: ActorProfileProps) {
   const { handle = '' } = useParams();
   const navigate = useNavigate();
+  const location = useLocation();
   const [data, setData] = useState<ActorDetailResponse | null>(null);
   const [activeVersion, setActiveVersion] = useState<number | null>(null);
   const [tab, setTab] = useState<ProfileTab>('flowchart');
@@ -68,6 +97,17 @@ export function ActorProfile({ user, isAdmin = false, onOpenAuth }: ActorProfile
   const [copiedMd, setCopiedMd] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  // Private claim link state
+  const [claimToken, setClaimToken] = useState<string | null>(null);
+  const [claimLinkStatus, setClaimLinkStatus] = useState<ClaimLinkStatus | 'checking' | null>(null);
+  const [claimLinkMessage, setClaimLinkMessage] = useState<string | null>(null);
+  const [claimingWithLink, setClaimingWithLink] = useState(false);
+  const [claimedWithLink, setClaimedWithLink] = useState(false);
+
+  // Admin tools
+  const [adminLink, setAdminLink] = useState<{ url: string; expires_at: string } | null>(null);
+  const [adminBusy, setAdminBusy] = useState(false);
+
   function loadActor() {
     setError(null);
     api
@@ -86,6 +126,113 @@ export function ActorProfile({ user, isAdmin = false, onOpenAuth }: ActorProfile
     loadActor();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [handle]);
+
+  // Pick up ?claim=<token>: store it, take it out of the address bar, open the claim box.
+  // Opening the link never claims. The person has to press the button.
+  useEffect(() => {
+    if (!handle) return;
+    const params = new URLSearchParams(location.search);
+    const fromUrl = params.get('claim')?.trim() || null;
+    if (fromUrl) {
+      saveClaimToken(handle, fromUrl);
+      params.delete('claim');
+      const qs = params.toString();
+      navigate({ pathname: location.pathname, search: qs ? `?${qs}` : '', hash: location.hash }, { replace: true });
+    }
+    const token = fromUrl ?? readClaimToken(handle);
+    setClaimToken(token);
+    setClaimedWithLink(false);
+    setClaimLinkMessage(null);
+    if (!token) {
+      setClaimLinkStatus(null);
+      return;
+    }
+    setClaimLinkStatus('checking');
+    setClaimModalOpen(true);
+    let cancelled = false;
+    api
+      .checkClaimLink(handle, token)
+      .then((res) => {
+        if (cancelled) return;
+        setClaimLinkStatus(res.status);
+        setClaimLinkMessage(res.message);
+        if (res.status !== 'usable') forgetClaimToken(handle);
+      })
+      .catch(() => {
+        // Network trouble: let them try the button anyway.
+        if (!cancelled) setClaimLinkStatus('usable');
+      });
+    return () => {
+      cancelled = true;
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [handle]);
+
+  async function handleClaimWithLink() {
+    if (!claimToken) return;
+    if (!user) {
+      onOpenAuth();
+      return;
+    }
+    setClaimingWithLink(true);
+    setClaimLinkMessage(null);
+    try {
+      await api.claimActor(handle, undefined, claimToken);
+      forgetClaimToken(handle);
+      setClaimedWithLink(true);
+      loadActor();
+    } catch (e) {
+      setClaimLinkMessage(e instanceof Error ? e.message : 'Claim failed. Please try again.');
+      // Ask the server why, so the box shows the right next step.
+      try {
+        const res = await api.checkClaimLink(handle, claimToken);
+        setClaimLinkStatus(res.status);
+        if (res.status !== 'usable') forgetClaimToken(handle);
+      } catch {
+        // keep the message from the claim
+      }
+    } finally {
+      setClaimingWithLink(false);
+    }
+  }
+
+  function closeClaimModal() {
+    setClaimModalOpen(false);
+    // A link that can no longer be used shouldn't keep reopening the box.
+    if (claimLinkStatus && claimLinkStatus !== 'usable' && claimLinkStatus !== 'checking') {
+      setClaimToken(null);
+      setClaimLinkStatus(null);
+    }
+    if (claimedWithLink) {
+      setClaimToken(null);
+      setClaimLinkStatus(null);
+    }
+  }
+
+  async function handleAdminCreateLink() {
+    setAdminBusy(true);
+    try {
+      const res = await api.adminCreateClaimLink(handle);
+      setAdminLink({ url: res.url, expires_at: res.expires_at });
+    } catch (e) {
+      alert(e instanceof Error ? e.message : 'Could not make a link');
+    } finally {
+      setAdminBusy(false);
+    }
+  }
+
+  async function handleAdminUnclaim() {
+    if (!window.confirm('Undo this claim? The page goes back to an unclaimed draft with no owner.')) return;
+    setAdminBusy(true);
+    try {
+      await api.adminUnclaim(handle);
+      loadActor();
+    } catch (e) {
+      alert(e instanceof Error ? e.message : 'Could not undo the claim');
+    } finally {
+      setAdminBusy(false);
+    }
+  }
 
   async function handleStatusChange(criterionId: string, status: CriterionStatus) {
     setUpdatingCriterionId(criterionId);
@@ -229,6 +376,37 @@ export function ActorProfile({ user, isAdmin = false, onOpenAuth }: ActorProfile
         </div>
       )}
 
+      {isAdmin && adminLink && (
+        <div className="mb-4 rounded-xl border border-dashed border-[var(--border-hairline)] bg-[var(--bg-surface)] px-4 py-3 text-xs">
+          <div className="flex items-center justify-between gap-2">
+            <strong className="text-[var(--ink-primary)]">Private claim link (admin only)</strong>
+            <button onClick={() => setAdminLink(null)} className="rounded p-1 hover:bg-[var(--bg-subtle)]">
+              <X className="h-3.5 w-3.5" />
+            </button>
+          </div>
+          <p className="mt-1 text-[var(--ink-secondary)]">
+            Works once, until {new Date(adminLink.expires_at).toLocaleDateString()}. Older unused links for this page
+            no longer work. This is the only time the link is shown.
+          </p>
+          <div className="mt-2 flex items-center gap-2">
+            <input
+              readOnly
+              value={adminLink.url}
+              onFocus={(e) => e.currentTarget.select()}
+              className="w-full rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-canvas)] px-2 py-1.5 font-mono-meta text-[11px]"
+            />
+            <button
+              type="button"
+              onClick={() => navigator.clipboard?.writeText(adminLink.url)}
+              className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-[var(--border-hairline)] px-2.5 py-1.5 font-semibold hover:bg-[var(--bg-subtle)]"
+            >
+              <Copy className="h-3.5 w-3.5" />
+              Copy
+            </button>
+          </div>
+        </div>
+      )}
+
       {/* Actor Header */}
       <section className="rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-5 pt-5">
         <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-start">
@@ -306,6 +484,26 @@ export function ActorProfile({ user, isAdmin = false, onOpenAuth }: ActorProfile
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
+            {isAdmin && isUnclaimed && (
+              <button
+                type="button"
+                disabled={adminBusy}
+                onClick={handleAdminCreateLink}
+                className="inline-flex items-center gap-1.5 rounded-lg border border-dashed border-[var(--border-hairline)] px-3 py-1.5 text-xs font-semibold text-[var(--ink-secondary)] hover:bg-[var(--bg-subtle)] disabled:opacity-50"
+              >
+                Make claim link
+              </button>
+            )}
+            {isAdmin && actor.authorship_status === 'claimed' && (
+              <button
+                type="button"
+                disabled={adminBusy}
+                onClick={handleAdminUnclaim}
+                className="inline-flex items-center gap-1.5 rounded-lg border border-dashed border-rose-300 px-3 py-1.5 text-xs font-semibold text-rose-700 hover:bg-rose-50 disabled:opacity-50"
+              >
+                Undo claim
+              </button>
+            )}
             {isOwner && (
               <>
                 <button
@@ -1141,10 +1339,99 @@ export function ActorProfile({ user, isAdmin = false, onOpenAuth }: ActorProfile
               <h3 className="text-base font-bold text-[var(--ink-primary)]">
                 Claim {actor.display_name}
               </h3>
-              <button onClick={() => setClaimModalOpen(false)} className="rounded p-1 hover:bg-[var(--bg-subtle)]">
+              <button onClick={closeClaimModal} className="rounded p-1 hover:bg-[var(--bg-subtle)]">
                 <X className="h-4 w-4" />
               </button>
             </div>
+            {claimToken ? (
+              <div className="mt-1.5 text-xs leading-relaxed text-[var(--ink-secondary)]">
+                {claimedWithLink ? (
+                  <>
+                    <p className="rounded-lg bg-[var(--semantic-agree-bg)] px-3 py-2 font-medium text-[var(--semantic-agree-text)]">
+                      Done. This page is yours now.
+                    </p>
+                    <p className="mt-3">You can edit the map or start it over. You can also do this later from this page.</p>
+                    <div className="mt-4 space-y-2.5">
+                      <button
+                        onClick={() => {
+                          closeClaimModal();
+                          navigate(`/studio?edit=${encodeURIComponent(actor.handle)}`);
+                        }}
+                        className="w-full rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-canvas)] p-4 text-left transition hover:border-[var(--ink-primary)]"
+                      >
+                        <div className="text-sm font-bold text-[var(--ink-primary)]">Edit draft</div>
+                        <p className="mt-1 text-xs text-[var(--ink-secondary)]">Adjust credences and wording directly.</p>
+                      </button>
+                      <button
+                        onClick={() => {
+                          closeClaimModal();
+                          navigate(`/studio?edit=${encodeURIComponent(actor.handle)}&mode=wipe`);
+                        }}
+                        className="w-full rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-4 text-left transition hover:border-[var(--ink-primary)]"
+                      >
+                        <div className="text-sm font-bold text-[var(--ink-primary)]">Start blank</div>
+                        <p className="mt-1 text-xs text-[var(--ink-secondary)]">Discard draft and start from scratch.</p>
+                      </button>
+                    </div>
+                  </>
+                ) : claimLinkStatus === 'checking' ? (
+                  <p>Checking your link…</p>
+                ) : claimLinkStatus === 'usable' ? (
+                  <>
+                    <p>
+                      You opened a private link to claim this page. You can sign in any way you like: Google, X, GitHub
+                      or email. Once you claim it, your edits publish under your name.
+                    </p>
+                    {claimLinkMessage && (
+                      <p className="mt-3 rounded-lg bg-rose-50 px-3 py-2 font-medium text-rose-700">{claimLinkMessage}</p>
+                    )}
+                    {user ? (
+                      <>
+                        <p className="mt-3">
+                          You are signed in as <strong>{user.display_name}</strong>.
+                        </p>
+                        <button
+                          type="button"
+                          disabled={claimingWithLink}
+                          onClick={handleClaimWithLink}
+                          className="mt-4 block w-full rounded-xl bg-[var(--ink-primary)] px-4 py-2.5 text-center text-sm font-semibold text-white hover:opacity-90 disabled:opacity-50"
+                        >
+                          {claimingWithLink ? 'Claiming…' : 'Claim this page'}
+                        </button>
+                      </>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => onOpenAuth()}
+                        className="mt-4 block w-full rounded-xl bg-[var(--ink-primary)] px-4 py-2.5 text-center text-sm font-semibold text-white hover:opacity-90"
+                      >
+                        Sign in to claim
+                      </button>
+                    )}
+                  </>
+                ) : claimLinkStatus === 'already_claimed' ? (
+                  <p>{claimLinkMessage ?? 'This profile has already been claimed.'}</p>
+                ) : (
+                  <>
+                    <p className="rounded-lg bg-rose-50 px-3 py-2 font-medium text-rose-700">
+                      {claimLinkMessage ?? 'This claim link no longer works.'}
+                    </p>
+                    <p className="mt-3">
+                      You can still claim the page. Send a claim request and we will link it to your account.
+                    </p>
+                    <a
+                      href={claimRequestUrl}
+                      target="_blank"
+                      rel="noreferrer"
+                      className="mt-4 block w-full rounded-xl bg-[var(--ink-primary)] px-4 py-2.5 text-center text-sm font-semibold text-white hover:opacity-90"
+                    >
+                      Send a claim request
+                    </a>
+                  </>
+                )}
+              </div>
+            ) : (
+            <>
             {expectedClaimHandle ? (
               <p className="mt-1.5 text-xs leading-relaxed text-[var(--ink-secondary)]">
                 To claim this profile, sign in with X as <strong>@{expectedClaimHandle}</strong>. Your edits
@@ -1199,6 +1486,8 @@ export function ActorProfile({ user, isAdmin = false, onOpenAuth }: ActorProfile
               >
                 Send a claim request
               </a>
+            )}
+            </>
             )}
             <p className="mt-4 text-[11px] text-[var(--ink-muted)]">
               Would you rather this profile came down?{' '}

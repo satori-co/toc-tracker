@@ -24,6 +24,55 @@ pub struct UserRecord {
     pub created_at: DateTime<Utc>,
 }
 
+/// A private, one-time link that lets a person claim one page with any sign-in.
+/// Only the SHA-256 of the token is stored.
+#[derive(Debug, Clone)]
+pub struct ClaimLinkRecord {
+    pub id: String,
+    pub actor_id: String,
+    pub token_hash: String,
+    pub created_by_user_id: Option<String>,
+    pub created_at: DateTime<Utc>,
+    pub expires_at: DateTime<Utc>,
+    pub revoked_at: Option<DateTime<Utc>>,
+    pub used_at: Option<DateTime<Utc>>,
+    pub used_by_user_id: Option<String>,
+    /// What was on the page before the claim, so an admin can undo it.
+    pub previous_verified_provider: Option<String>,
+    pub previous_verified_handle: Option<String>,
+    pub previous_arweave_pubkey: Option<String>,
+}
+
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum ClaimLinkState {
+    Usable,
+    Used,
+    Replaced,
+    Expired,
+}
+
+impl ClaimLinkRecord {
+    pub fn state(&self, now: DateTime<Utc>) -> ClaimLinkState {
+        if self.used_at.is_some() {
+            ClaimLinkState::Used
+        } else if self.revoked_at.is_some() {
+            ClaimLinkState::Replaced
+        } else if self.expires_at <= now {
+            ClaimLinkState::Expired
+        } else {
+            ClaimLinkState::Usable
+        }
+    }
+}
+
+/// What the page looked like before a claim-link claim. Saved on the link row.
+#[derive(Debug, Clone)]
+pub struct PreClaimFields {
+    pub verified_provider: Option<String>,
+    pub verified_handle: Option<String>,
+    pub arweave_pubkey: Option<String>,
+}
+
 #[derive(Debug, Clone)]
 pub struct OutboxItem {
     pub id: String,
@@ -64,6 +113,22 @@ pub trait Repository: Send + Sync {
     async fn get_user_by_session_hash(&self, token_hash: &str) -> Result<Option<UserRecord>>;
     async fn delete_session_hash(&self, token_hash: &str) -> Result<()>;
 
+    /// Store a new claim link and cancel any older unused links for the same page.
+    async fn create_claim_link_replacing_unused(&self, link: ClaimLinkRecord) -> Result<()>;
+    async fn get_claim_link_by_hash(&self, token_hash: &str) -> Result<Option<ClaimLinkRecord>>;
+    /// In one step: mark the link used (only if it is still usable) and write the claimed actor
+    /// (only if the page is still an unclaimed draft). Returns false and changes nothing if
+    /// either condition fails.
+    async fn redeem_claim_link(
+        &self,
+        link_id: &str,
+        user_id: &str,
+        before: PreClaimFields,
+        claimed: &Actor,
+    ) -> Result<bool>;
+    /// The most recent used link for a page, if any.
+    async fn latest_used_claim_link(&self, actor_id: &str) -> Result<Option<ClaimLinkRecord>>;
+
     async fn pop_pending_outbox(&self, limit: usize) -> Result<Vec<OutboxItem>>;
     async fn mark_outbox_published(&self, outbox_id: &str, record_type: &str, record_id: &str, tx_id: &str) -> Result<()>;
     async fn mark_outbox_failed(&self, outbox_id: &str, err: &str) -> Result<()>;
@@ -82,6 +147,7 @@ struct MemState {
     concepts: HashMap<String, Concept>,
     snapshots: HashMap<String, ToCSnapshot>,
     attestations: HashMap<String, LinkAttestation>,
+    claim_links: Vec<ClaimLinkRecord>,
     outbox: Vec<OutboxItem>,
 }
 
@@ -328,6 +394,62 @@ impl Repository for MemoryRepo {
         Ok(())
     }
 
+    async fn create_claim_link_replacing_unused(&self, link: ClaimLinkRecord) -> Result<()> {
+        let mut st = self.state.write().unwrap();
+        let now = Utc::now();
+        for old in st.claim_links.iter_mut() {
+            if old.actor_id == link.actor_id && old.used_at.is_none() && old.revoked_at.is_none() {
+                old.revoked_at = Some(now);
+            }
+        }
+        st.claim_links.push(link);
+        Ok(())
+    }
+
+    async fn get_claim_link_by_hash(&self, token_hash: &str) -> Result<Option<ClaimLinkRecord>> {
+        let st = self.state.read().unwrap();
+        Ok(st.claim_links.iter().find(|l| l.token_hash == token_hash).cloned())
+    }
+
+    async fn redeem_claim_link(
+        &self,
+        link_id: &str,
+        user_id: &str,
+        before: PreClaimFields,
+        claimed: &Actor,
+    ) -> Result<bool> {
+        let mut st = self.state.write().unwrap();
+        let now = Utc::now();
+        let still_draft = st
+            .actors
+            .get(&claimed.id)
+            .map(|a| a.authorship_status == AuthorshipStatus::CommunityDraft)
+            .unwrap_or(false);
+        let Some(link) = st.claim_links.iter_mut().find(|l| l.id == link_id) else {
+            return Ok(false);
+        };
+        if link.state(now) != ClaimLinkState::Usable || link.actor_id != claimed.id || !still_draft {
+            return Ok(false);
+        }
+        link.used_at = Some(now);
+        link.used_by_user_id = Some(user_id.to_string());
+        link.previous_verified_provider = before.verified_provider;
+        link.previous_verified_handle = before.verified_handle;
+        link.previous_arweave_pubkey = before.arweave_pubkey;
+        st.actors.insert(claimed.id.clone(), claimed.clone());
+        Ok(true)
+    }
+
+    async fn latest_used_claim_link(&self, actor_id: &str) -> Result<Option<ClaimLinkRecord>> {
+        let st = self.state.read().unwrap();
+        Ok(st
+            .claim_links
+            .iter()
+            .filter(|l| l.actor_id == actor_id && l.used_at.is_some())
+            .max_by_key(|l| l.used_at)
+            .cloned())
+    }
+
     async fn pop_pending_outbox(&self, limit: usize) -> Result<Vec<OutboxItem>> {
         let st = self.state.read().unwrap();
         Ok(st
@@ -514,6 +636,23 @@ impl PostgresRepo {
             arweave_pubkey: r.try_get("arweave_pubkey")?,
             encrypted_key_blob: r.try_get("encrypted_key_blob")?,
             created_at: r.try_get("created_at")?,
+        })
+    }
+
+    fn row_to_claim_link(r: &sqlx::postgres::PgRow) -> Result<ClaimLinkRecord> {
+        Ok(ClaimLinkRecord {
+            id: r.try_get("id")?,
+            actor_id: r.try_get("actor_id")?,
+            token_hash: r.try_get("token_hash")?,
+            created_by_user_id: r.try_get("created_by_user_id")?,
+            created_at: r.try_get("created_at")?,
+            expires_at: r.try_get("expires_at")?,
+            revoked_at: r.try_get("revoked_at")?,
+            used_at: r.try_get("used_at")?,
+            used_by_user_id: r.try_get("used_by_user_id")?,
+            previous_verified_provider: r.try_get("previous_verified_provider")?,
+            previous_verified_handle: r.try_get("previous_verified_handle")?,
+            previous_arweave_pubkey: r.try_get("previous_arweave_pubkey")?,
         })
     }
 
@@ -1047,6 +1186,103 @@ impl Repository for PostgresRepo {
             .execute(&self.pool)
             .await?;
         Ok(())
+    }
+
+    async fn create_claim_link_replacing_unused(&self, link: ClaimLinkRecord) -> Result<()> {
+        let mut tx = self.pool.begin().await?;
+        sqlx::query(
+            "UPDATE claim_links SET revoked_at = NOW() WHERE actor_id = $1 AND used_at IS NULL AND revoked_at IS NULL",
+        )
+        .bind(&link.actor_id)
+        .execute(&mut *tx)
+        .await?;
+        sqlx::query(
+            r#"
+            INSERT INTO claim_links (id, actor_id, token_hash, created_by_user_id, created_at, expires_at)
+            VALUES ($1, $2, $3, $4, $5, $6)
+            "#,
+        )
+        .bind(&link.id)
+        .bind(&link.actor_id)
+        .bind(&link.token_hash)
+        .bind(&link.created_by_user_id)
+        .bind(link.created_at)
+        .bind(link.expires_at)
+        .execute(&mut *tx)
+        .await?;
+        tx.commit().await?;
+        Ok(())
+    }
+
+    async fn get_claim_link_by_hash(&self, token_hash: &str) -> Result<Option<ClaimLinkRecord>> {
+        let row = sqlx::query("SELECT * FROM claim_links WHERE token_hash = $1")
+            .bind(token_hash)
+            .fetch_optional(&self.pool)
+            .await?;
+        row.as_ref().map(Self::row_to_claim_link).transpose()
+    }
+
+    async fn redeem_claim_link(
+        &self,
+        link_id: &str,
+        user_id: &str,
+        before: PreClaimFields,
+        claimed: &Actor,
+    ) -> Result<bool> {
+        let mut tx = self.pool.begin().await?;
+        let link_res = sqlx::query(
+            r#"
+            UPDATE claim_links
+               SET used_at = NOW(), used_by_user_id = $2,
+                   previous_verified_provider = $3, previous_verified_handle = $4, previous_arweave_pubkey = $5
+             WHERE id = $1 AND actor_id = $6
+               AND used_at IS NULL AND revoked_at IS NULL AND expires_at > NOW()
+            "#,
+        )
+        .bind(link_id)
+        .bind(user_id)
+        .bind(&before.verified_provider)
+        .bind(&before.verified_handle)
+        .bind(&before.arweave_pubkey)
+        .bind(&claimed.id)
+        .execute(&mut *tx)
+        .await?;
+        if link_res.rows_affected() != 1 {
+            tx.rollback().await?;
+            return Ok(false);
+        }
+        let actor_res = sqlx::query(
+            r#"
+            UPDATE actors
+               SET authorship_status = $2, owner_user_id = $3, verified_provider = $4,
+                   verified_handle = $5, arweave_pubkey = $6, updated_at = NOW()
+             WHERE id = $1 AND authorship_status = 'community_draft'
+            "#,
+        )
+        .bind(&claimed.id)
+        .bind(claimed.authorship_status.as_str())
+        .bind(&claimed.owner_user_id)
+        .bind(&claimed.verified_provider)
+        .bind(&claimed.verified_handle)
+        .bind(&claimed.arweave_pubkey)
+        .execute(&mut *tx)
+        .await?;
+        if actor_res.rows_affected() != 1 {
+            tx.rollback().await?;
+            return Ok(false);
+        }
+        tx.commit().await?;
+        Ok(true)
+    }
+
+    async fn latest_used_claim_link(&self, actor_id: &str) -> Result<Option<ClaimLinkRecord>> {
+        let row = sqlx::query(
+            "SELECT * FROM claim_links WHERE actor_id = $1 AND used_at IS NOT NULL ORDER BY used_at DESC LIMIT 1",
+        )
+        .bind(actor_id)
+        .fetch_optional(&self.pool)
+        .await?;
+        row.as_ref().map(Self::row_to_claim_link).transpose()
     }
 
     async fn pop_pending_outbox(&self, limit: usize) -> Result<Vec<OutboxItem>> {

@@ -125,7 +125,7 @@ pub fn hash_token(token: &str) -> String {
     hex::encode(hasher.finalize())
 }
 
-fn random_b64_token(len: usize) -> String {
+pub(crate) fn random_b64_token(len: usize) -> String {
     let mut buf = vec![0u8; len];
     rand::rngs::OsRng.fill_bytes(&mut buf);
     URL_SAFE_NO_PAD.encode(buf)

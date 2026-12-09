@@ -27,6 +27,15 @@ import type {
   UpdateCriterion,
 } from '../types';
 
+export type ClaimLinkStatus =
+  | 'usable'
+  | 'invalid'
+  | 'wrong_page'
+  | 'used'
+  | 'replaced'
+  | 'expired'
+  | 'already_claimed';
+
 async function apiFetch<T>(path: string, init?: RequestInit): Promise<T> {
   const res = await fetch(path, {
     credentials: 'include',
@@ -151,10 +160,34 @@ export const api = {
     });
   },
 
-  claimActor(handle: string, verified_handle?: string) {
+  claimActor(handle: string, verified_handle?: string, claim_token?: string) {
     return apiFetch<Actor>(`/api/v1/actors/${encodeURIComponent(handle)}/claim`, {
       method: 'POST',
-      body: JSON.stringify({ verified_handle }),
+      body: JSON.stringify({ verified_handle, claim_token }),
+    });
+  },
+
+  /** Read-only: says whether a private claim link still works for this page. Never claims. */
+  checkClaimLink(handle: string, claim_token: string) {
+    return apiFetch<{ status: ClaimLinkStatus; message: string | null }>(
+      `/api/v1/actors/${encodeURIComponent(handle)}/claim-link/check`,
+      { method: 'POST', body: JSON.stringify({ claim_token }) }
+    );
+  },
+
+  /** Admin only. Makes a new private claim link; older unused links for the page stop working. */
+  adminCreateClaimLink(handle: string) {
+    return apiFetch<{ handle: string; display_name: string; url: string; expires_at: string }>(
+      `/api/v1/admin/actors/${encodeURIComponent(handle)}/claim-link`,
+      { method: 'POST', body: '{}' }
+    );
+  },
+
+  /** Admin only. Puts a claimed page back to an unclaimed draft. */
+  adminUnclaim(handle: string) {
+    return apiFetch<Actor>(`/api/v1/admin/actors/${encodeURIComponent(handle)}/unclaim`, {
+      method: 'POST',
+      body: '{}',
     });
   },
 
