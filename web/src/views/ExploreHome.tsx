@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { ArrowRight, Check, GitCompare, Search, ShieldCheck } from 'lucide-react';
+import { ArrowRight, Check, GitCompare, Search, BadgeCheck } from 'lucide-react';
 import { api } from '../api/client';
 import {
   actorPalette,
@@ -243,7 +243,7 @@ export function ExploreHome() {
                               {actor.display_name}
                             </h3>
                             {isVerified && (
-                              <ShieldCheck className="h-3.5 w-3.5 shrink-0 text-emerald-600" aria-label="Verified author" />
+                              <BadgeCheck className="h-3.5 w-3.5 shrink-0 text-sky-500" aria-label="Verified author" />
                             )}
                           </div>
                           <p className="text-xs text-[var(--ink-secondary)]">{actor.role_or_affiliation}</p>

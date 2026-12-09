@@ -10,7 +10,7 @@ import {
   GitFork,
   Pencil,
   Plus,
-  ShieldCheck,
+  BadgeCheck,
   Target,
   Trash2,
   UserCheck,
@@ -420,8 +420,8 @@ export function ActorProfile({ user, isAdmin = false, onOpenAuth }: ActorProfile
                   {actor.display_name}
                 </h1>
                 {!isUnclaimed ? (
-                  <span className="inline-flex items-center gap-1 rounded-full bg-[var(--semantic-agree-bg)] px-2.5 py-0.5 text-[11px] font-semibold text-[var(--semantic-agree-text)]">
-                    <ShieldCheck className="h-3.5 w-3.5" />
+                  <span className="inline-flex items-center gap-1 rounded-full bg-sky-50 px-2.5 py-0.5 text-[11px] font-semibold text-sky-800">
+                    <BadgeCheck className="h-3.5 w-3.5 text-sky-500" />
                     {actor.authorship_status === 'claimed' ? 'Reviewed by this person' : 'Written by this person'}
                     {actor.verified_provider === 'x'
                       ? ` · verified via X${actor.verified_handle ? ` (${actor.verified_handle})` : ''}`
