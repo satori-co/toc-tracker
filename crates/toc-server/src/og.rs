@@ -153,7 +153,7 @@ pub fn render_home_og_png(actor_count: usize, concept_count: usize) -> Result<Ve
 }
 
 /// Plain status line for share images. A community draft must say so, so a screenshot carries it.
-pub(crate) const DRAFT_STATUS_TEXT: &str = "Best guess from public writing. Not yet reviewed by this person.";
+pub(crate) const DRAFT_STATUS_TEXT: &str = "Community-written. Not yet reviewed by this person.";
 
 fn actor_status_svg(actor: &Actor, version: i32) -> String {
     if actor.authorship_status == AuthorshipStatus::CommunityDraft {
@@ -179,7 +179,7 @@ fn compare_draft_svg(actor_a: &Actor, actor_b: &Actor) -> String {
         return String::new();
     }
     let who = if drafts.len() == 2 { "Both maps are".to_string() } else { format!("{}'s map is", drafts[0]) };
-    let line = format!("{who} a best guess from public writing, not yet reviewed by the person.");
+    let line = format!("{who} community-written, not yet reviewed by the person.");
     format!(
         r##"<text x="56" y="206" font-size="14" font-weight="700" fill="#92400E">{}</text>"##,
         xml_escape(&truncate_words(&line, 110))
