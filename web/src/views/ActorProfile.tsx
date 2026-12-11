@@ -39,6 +39,19 @@ interface ActorProfileProps {
   onOpenAuth: () => void;
 }
 
+// Some imported source titles lost one quotation mark ("Title," Author). Put it back for
+// display when the quotes don't balance.
+function tidySourceTitle(title: string): string {
+  const t = title.trim();
+  const straight = (t.match(/"/g) ?? []).length;
+  if (straight % 2 === 0) return t;
+  const first = t.indexOf('"');
+  // First mark closes a title (no space before it): the opening mark is missing.
+  if (first > 0 && t[first - 1] !== ' ') return `"${t}`;
+  // First mark opens a title that never closes.
+  return `${t}"`;
+}
+
 // A private claim link (?claim=<token>) is kept in localStorage per page, so it survives the
 // sign-in redirect (X, GitHub, Google) and an email sign-in link that opens in a new tab.
 const claimTokenKey = (handle: string) => `toc_claim_token:${handle.toLowerCase()}`;
@@ -669,7 +682,7 @@ export function ActorProfile({ user, isAdmin = false, onOpenAuth }: ActorProfile
                   >
                     <div className="flex items-center justify-between gap-2">
                       <span className="text-sm font-bold text-[var(--ink-primary)] group-hover:underline">
-                        {ref.title}
+                        {tidySourceTitle(ref.title)}
                       </span>
                       <ExternalLink className="h-3.5 w-3.5 shrink-0 text-[var(--ink-muted)]" />
                     </div>
@@ -860,7 +873,7 @@ export function ActorProfile({ user, isAdmin = false, onOpenAuth }: ActorProfile
                         >
                           <div className="flex items-center justify-between gap-2">
                             <span className="text-sm font-bold text-[var(--ink-primary)] group-hover:underline">
-                              {ref.title}
+                              {tidySourceTitle(ref.title)}
                             </span>
                             <ExternalLink className="h-3.5 w-3.5 shrink-0 text-[var(--ink-muted)] group-hover:text-[var(--ink-primary)]" />
                           </div>
@@ -999,7 +1012,7 @@ export function ActorProfile({ user, isAdmin = false, onOpenAuth }: ActorProfile
                     >
                       <div className="flex items-center justify-between gap-2">
                         <span className="text-sm font-bold text-[var(--ink-primary)] group-hover:underline">
-                          {ref.title}
+                          {tidySourceTitle(ref.title)}
                         </span>
                         <ExternalLink className="h-3.5 w-3.5 shrink-0 text-[var(--ink-muted)] group-hover:text-[var(--ink-primary)]" />
                       </div>

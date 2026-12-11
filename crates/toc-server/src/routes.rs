@@ -1271,6 +1271,21 @@ async fn admin_unclaim_actor(
     actor.authorship_status = AuthorshipStatus::CommunityDraft;
     actor.owner_user_id = None;
 
+    // Put the page back on the last community-written map. Versions the claimer published stay
+    // in the history, but they no longer show as the page's current map.
+    let snapshots = state
+        .repo
+        .list_snapshots_for_actor(&actor.id)
+        .await
+        .map_err(internal_err)?;
+    if let Some(draft) = snapshots
+        .iter()
+        .filter(|s| s.authorship_mode == AuthorshipMode::CommunityDraft)
+        .max_by_key(|s| s.version)
+    {
+        actor.primary_snapshot_id = Some(draft.id.clone());
+    }
+
     let updated = state.repo.upsert_actor(actor).await.map_err(internal_err)?;
     Ok(Json(updated))
 }
@@ -2853,6 +2868,17 @@ mod claim_link_tests {
         let claimed = actor(&state, &page.handle).await;
         assert_eq!(claimed.verified_handle.as_deref(), Some("someone-else"));
 
+        // The claimer publishes their own version over our draft.
+        let original_map = before.primary_snapshot_id.clone().expect("seeded draft has a map");
+        let mut theirs = state.repo.get_snapshot_by_id(&original_map).await.unwrap().unwrap();
+        theirs.id = format!("snap_{}", uuid::Uuid::new_v4().simple());
+        theirs.version += 1;
+        theirs.previous_snapshot_id = Some(original_map.clone());
+        theirs.authorship_mode = AuthorshipMode::SelfAuthored;
+        theirs.summary = "Rewritten by the wrong person.".into();
+        state.repo.publish_snapshot(theirs.clone()).await.unwrap();
+        assert_eq!(actor(&state, &page.handle).await.primary_snapshot_id, Some(theirs.id.clone()));
+
         let (status, json, text) =
             call(&state, "POST", &format!("/api/v1/admin/actors/{}/unclaim", page.handle), Some(&admin), serde_json::json!({})).await;
         assert_eq!(status, StatusCode::OK, "{text}");
@@ -2861,6 +2887,9 @@ mod claim_link_tests {
         let after = actor(&state, &page.handle).await;
         assert_eq!(after.authorship_status, AuthorshipStatus::CommunityDraft);
         assert_eq!(after.owner_user_id, None);
+        // Our original map is the page's current map again; their version stays in the history.
+        assert_eq!(after.primary_snapshot_id, Some(original_map));
+        assert!(state.repo.get_snapshot_by_id(&theirs.id).await.unwrap().is_some());
         assert_eq!(after.verified_handle, before.verified_handle);
         assert_eq!(after.verified_provider, before.verified_provider);
         assert_eq!(after.arweave_pubkey, before.arweave_pubkey);
