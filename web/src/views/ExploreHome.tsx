@@ -12,12 +12,7 @@ import {
 import { SwimlaneCanvas } from '../components/SwimlaneCanvas';
 import { CompareInspectorDrawer } from '../components/CompareInspectorDrawer';
 
-/** Plain words for who wrote a map. Shown on every card so a reader never has to guess. */
-function authorshipLabel(status: string) {
-  if (status === 'self_authored') return 'Written by this person';
-  if (status === 'claimed') return 'Reviewed by this person';
-  return 'Community-written, not yet reviewed';
-}
+import { authorshipLabel, draftNotice } from '../lib/authorship';
 
 export function ExploreHome() {
   const navigate = useNavigate();
@@ -284,7 +279,7 @@ export function ExploreHome() {
                   {isVerified ? (
                     <div className="-mx-5 -mb-5 mt-4 flex items-center justify-between gap-3 border-t border-[var(--border-hairline)] px-5 py-3 text-[11px] text-[var(--ink-muted)]">
                       <span>
-                        <span className="font-semibold text-sky-700">{authorshipLabel(actor.authorship_status)}</span> ·{' '}
+                        <span className="font-semibold text-sky-700">{authorshipLabel(actor.authorship_status, actor.kind)}</span> ·{' '}
                         {actor.update_criteria_count} update {actor.update_criteria_count === 1 ? 'criterion' : 'criteria'}
                       </span>
                       <Link to={`/a/${actor.handle}`} className="shrink-0 font-semibold text-[var(--ink-primary)] hover:underline">
@@ -295,7 +290,7 @@ export function ExploreHome() {
                     /* Drafts: the footer is the same yellow as the banner on the profile page */
                     <div className="-mx-5 -mb-5 mt-4 flex items-center justify-between gap-3 border-t border-amber-300 bg-[var(--semantic-crux-bg)] px-5 py-3 text-[11px]">
                       <span className="font-semibold text-[var(--semantic-crux-text)]">
-                        Community-written. Not yet reviewed by this person.
+                        {draftNotice(actor.kind)}
                       </span>
                       <Link to={`/a/${actor.handle}`} className="shrink-0 font-semibold text-[var(--ink-primary)] hover:underline">
                         Read map →

@@ -5,11 +5,7 @@ import { api } from '../api/client';
 import type { ActorCard } from '../types';
 import { groupNames, groupSlug, resolveGroupName } from '../lib/groups';
 
-function authorshipLabel(status: string) {
-  if (status === 'self_authored') return 'Written by this person';
-  if (status === 'claimed') return 'Reviewed by this person';
-  return 'Community-written, not yet reviewed';
-}
+import { authorshipLabel, draftNotice } from '../lib/authorship';
 
 /** One group's maps: a cohort, an organization, a conference. */
 export function GroupPage() {
@@ -96,10 +92,10 @@ export function GroupPage() {
               )}
               {a.authorship_status === 'community_draft' ? (
                 <div className="mt-3 inline-block rounded-full border border-amber-300 bg-[var(--semantic-crux-bg)] px-2 py-0.5 text-[11px] font-semibold text-[var(--semantic-crux-text)]">
-                  Community-written. Not yet reviewed by this person.
+                  {draftNotice(a.kind)}
                 </div>
               ) : (
-                <div className="mt-3 text-[11px] font-semibold text-sky-700">{authorshipLabel(a.authorship_status)}</div>
+                <div className="mt-3 text-[11px] font-semibold text-sky-700">{authorshipLabel(a.authorship_status, a.kind)}</div>
               )}
             </Link>
           ))}
