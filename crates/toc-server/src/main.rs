@@ -2,6 +2,7 @@ mod ai;
 mod auth;
 mod og;
 mod repo;
+mod revisions;
 mod routes;
 
 use std::path::PathBuf;
@@ -63,6 +64,8 @@ async fn main() -> anyhow::Result<()> {
         }
     };
     repo.seed_if_empty().await?;
+    // Maintainer rewrites of community-written pages. Skips claimed pages and anything already applied.
+    revisions::apply_seed_revisions(repo.as_ref()).await;
 
     let storage: Arc<dyn StorageAdapter> = match std::env::var("ARWEAVE_UPLOAD_ENDPOINT") {
         Ok(endpoint) if !endpoint.trim().is_empty() => {

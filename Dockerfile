@@ -14,6 +14,7 @@ COPY Cargo.toml Cargo.lock ./
 COPY crates ./crates
 COPY migrations ./migrations
 COPY seed/seed-bundle.json ./seed/seed-bundle.json
+COPY seed/revisions.json ./seed/revisions.json
 RUN cargo build --release -p toc-server
 
 # Stage 3: Minimal runtime image
