@@ -18,6 +18,7 @@ import {
 } from 'lucide-react';
 import { api, type ClaimLinkStatus } from '../api/client';
 import { groupNames, groupSlug } from '../lib/groups';
+import { authorshipLabel, draftNotice, ownerNoun } from '../lib/authorship';
 import {
   STAGES,
   credencePill,
@@ -376,7 +377,8 @@ export function ActorProfile({ user, isAdmin = false, onOpenAuth }: ActorProfile
           <div className="flex items-center gap-2 text-[var(--semantic-crux-text)]">
             <UserCheck className="h-4 w-4 shrink-0" />
             <span>
-              <strong>Community-written. Not yet reviewed by this person.</strong> Are you{' '}
+              <strong>{draftNotice(actor.kind)}</strong>{' '}
+              {actor.kind === 'organization' ? 'Do you speak for' : 'Are you'}{' '}
               <strong>{actor.display_name}</strong>? Claim it to review or edit.
             </span>
           </div>
@@ -435,7 +437,7 @@ export function ActorProfile({ user, isAdmin = false, onOpenAuth }: ActorProfile
                 {!isUnclaimed ? (
                   <span className="inline-flex items-center gap-1 rounded-full bg-sky-50 px-2.5 py-0.5 text-[11px] font-semibold text-sky-800">
                     <BadgeCheck className="h-3.5 w-3.5 text-sky-500" />
-                    {actor.authorship_status === 'claimed' ? 'Reviewed by this person' : 'Written by this person'}
+                    {authorshipLabel(actor.authorship_status, actor.kind)}
                     {actor.verified_provider === 'x'
                       ? ` · verified via X${actor.verified_handle ? ` (${actor.verified_handle})` : ''}`
                       : actor.verified_provider === 'github'
@@ -446,7 +448,7 @@ export function ActorProfile({ user, isAdmin = false, onOpenAuth }: ActorProfile
                   </span>
                 ) : (
                   <span className="rounded-full border border-amber-300 bg-[var(--semantic-crux-bg)] px-2.5 py-0.5 text-[11px] font-semibold text-[var(--semantic-crux-text)]">
-                    Not yet reviewed by this person
+                    Not yet reviewed by {ownerNoun(actor.kind)}
                   </span>
                 )}
               </div>
