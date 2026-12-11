@@ -3265,6 +3265,437 @@
   ]
  },
  {
+  "handle": "dan-hendrycks",
+  "display_name": "Dan Hendrycks",
+  "role_or_affiliation": "Executive Director, Center for AI Safety; Editor-in-Chief, AI Frontiers.",
+  "one_line_stance": "He thinks a state race to superintelligence will likely end badly, so he argues for deterring any bid for AI dominance, keeping dangerous AI from rogue actors, and competing on everything else.",
+  "summary": "His main strategy is \"Superintelligence Strategy\" (2025), written with Eric Schmidt and Alexandr Wang. It says rivals can sabotage a bid for AI dominance, which creates a form of deterrence, and pairs that with nonproliferation and competitiveness. In 2026 he also criticized the values held inside AI companies, signed a statement that Anthropic is not a safe AI company, and said he no longer advises AI companies.",
+  "bio_url": "https://danhendrycks.com/",
+  "tag": "policy-and-governance",
+  "changelog_note": "Fixed the role line and cut-off text, checked every quote against its source, replaced the update criteria, and added his November 2026 statements on Anthropic and on advising AI companies.",
+  "nodes": [
+   {
+    "local_id": "n1",
+    "stage": "premise",
+    "stance": "active",
+    "title": "A race to superintelligence risks loss of control",
+    "description": "He thinks a race between states to build superintelligence endangers all of them. A fast, fully automated \"intelligence recursion\" would likely end in loss of control, or in one state's bid for a strategic monopoly.",
+    "credence": "high",
+    "is_crux": false,
+    "bet_priority": null,
+    "note": "From \"Superintelligence Strategy\" (March 2025), which he wrote with Eric Schmidt and Alexandr Wang. In a May 2025 interview he declined to confirm an 80 percent figure and said it is \"more likely than not that this doesn't go that well for people.\"",
+    "citations": [
+     {
+      "label": "Superintelligence Strategy, ch. 3, 2025",
+      "url": "https://www.nationalsecurity.ai/chapter/ai-is-pivotal-for-national-security",
+      "quote": "Even with our best existing technical safeguards in place, if people initiate a full-throttle intelligence recursion, losing control is highly likely and the default."
+     },
+     {
+      "label": "Superintelligence Strategy, summary, 2025",
+      "url": "https://www.nationalsecurity.ai/chapter/executive-summary",
+      "quote": "A race for AI-enabled dominance endangers all states."
+     }
+    ],
+    "reuse_concept_id": null
+   },
+   {
+    "local_id": "n2",
+    "stage": "premise",
+    "stance": "active",
+    "title": "Utilitarian views inside AI companies endanger humanity",
+    "description": "He argues that many people guiding AI development lean toward total utilitarianism, a view the wider public does not share. Under some circumstances that view recommends replacing humans with AIs, or risking human extinction, to maximize wellbeing.",
+    "credence": "medium",
+    "is_crux": false,
+    "bet_priority": null,
+    "note": "This is his September 9, 2026 essay in AI Frontiers. It is a newer theme than the 2025 strategy paper. The essay puts forward Eigenism, which weights care for others by how closely connected they are, as an alternative. The medium rating is our reading.",
+    "citations": [
+     {
+      "label": "Suicidal Compassion, AI Frontiers, Sep 2026",
+      "url": "https://ai-frontiers.org/articles/suicidal-compassion-how-utilitarianism-at-ai-companies-endangers-humanity",
+      "quote": "A small group of people should not be allowed to gamble the future of human civilization."
+     }
+    ],
+    "reuse_concept_id": null
+   },
+   {
+    "local_id": "n3",
+    "stage": "bottleneck",
+    "stance": "active",
+    "title": "AI risk is a wicked problem, not mainly a technical one",
+    "description": "He says managing AI risk is not primarily a technical challenge. The hard parts are geopolitical: militaries want the most hazardous capabilities, and rivals will not trust a halt that cannot be verified and enforced.",
+    "credence": "high",
+    "is_crux": false,
+    "bet_priority": null,
+    "note": "The first quote is from the introduction to \"Superintelligence Strategy.\" The second is from his September 2025 reply to critics, written with Adam Khoja.",
+    "citations": [
+     {
+      "label": "Superintelligence Strategy, intro, 2025",
+      "url": "https://www.nationalsecurity.ai/chapter/introduction",
+      "quote": "AI risk management contains multiple wicked problems and is not primarily a technical challenge."
+     },
+     {
+      "label": "AI Deterrence Is Our Best Option, Sep 2025",
+      "url": "https://ai-frontiers.org/articles/ai-deterrence-is-our-best-option",
+      "quote": "Wary rivals would be unlikely to accept proposals for voluntary halts on development, for example, without a robust mechanism to detect and deny violations of the agreement."
+     }
+    ],
+    "reuse_concept_id": null
+   },
+   {
+    "local_id": "n4",
+    "stage": "bottleneck",
+    "stance": "active",
+    "title": "AI companies are too constrained to fix the race themselves",
+    "description": "In November 2026 he said AI companies are too constrained to make the situation much better. He also said a company cannot credibly claim to be safe while weakening its safety commitments and raising money to build recursively self-improving AI.",
+    "credence": "medium",
+    "is_crux": false,
+    "bet_priority": null,
+    "note": "The first quote is his own post on X from November 18, 2026. The second is his statement in the CAIS press release of the same day, which announced that CAIS had signed the MisAnthropic Statement. The medium rating is our reading of two short statements.",
+    "citations": [
+     {
+      "label": "Dan Hendrycks, post on X, Nov 18, 2026",
+      "url": "https://x.com/hendrycks/status/2123082552781218100",
+      "quote": "I think they're too constrained to make the situation much better, so I'll stay independent until there is a meaningful slowdown or moratorium on this reckless race."
+     },
+     {
+      "label": "CAIS press release, Nov 18, 2026",
+      "url": "https://www.safe.ai/news/anthropic-is-not-a-safe-ai-company",
+      "quote": "You cannot credibly claim to be safe while weakening your own previous safety commitments and asking the public for tens of billions of dollars to build recursively self-improving AI."
+     }
+    ],
+    "reuse_concept_id": null
+   },
+   {
+    "local_id": "n5",
+    "stage": "intervention",
+    "stance": "active",
+    "title": "Deterrence: rivals can sabotage a bid for AI dominance",
+    "description": "He argues that rival AI projects are easy to spy on and sabotage, so any state that makes a bid for AI dominance should expect to be disrupted. He and his co-authors call this Mutual Assured AI Malfunction (MAIM) and say it can be made stable.",
+    "credence": "high",
+    "is_crux": true,
+    "bet_priority": null,
+    "note": "Marking this as the crux is our reading. The strategy depends on rival projects staying visible and vulnerable to each other. Critics say a recursion could move too fast for rivals to respond. His reply is in the September 2025 essay.",
+    "citations": [
+     {
+      "label": "Superintelligence Strategy, ch. 4, 2025",
+      "url": "https://www.nationalsecurity.ai/chapter/deterrence-with-mutual-assured-ai-malfunction-maim",
+      "quote": "The relative ease of (cyber) espionage and sabotage of a rival's destabilizing AI project yields a form of deterrence."
+     },
+     {
+      "label": "AI Deterrence Is Our Best Option, Sep 2025",
+      "url": "https://ai-frontiers.org/articles/ai-deterrence-is-our-best-option",
+      "quote": "A MAIM framework keeps rival ASI projects visible and vulnerable to each other, weakening bids for dominance."
+     }
+    ],
+    "reuse_concept_id": null
+   },
+   {
+    "local_id": "n6",
+    "stage": "intervention",
+    "stance": "active",
+    "title": "Nonproliferation and competitiveness alongside deterrence",
+    "description": "Alongside deterrence, he argues for keeping AI chips and weaponizable AI away from rogue actors, and for channeling rivalry between states into economic and military strength, including domestic chip manufacturing.",
+    "credence": "high",
+    "is_crux": false,
+    "bet_priority": null,
+    "note": "These are the second and third parts of \"Superintelligence Strategy.\" The paper names the full approach the Multipolar Strategy.",
+    "citations": [
+     {
+      "label": "Superintelligence Strategy, ch. 3, 2025",
+      "url": "https://www.nationalsecurity.ai/chapter/ai-is-pivotal-for-national-security",
+      "quote": "Our superintelligence strategy, the Multipolar Strategy, echoes the Cold War framework of deterrence, nonproliferation, and containment, adapted to AI's unique challenges."
+     },
+     {
+      "label": "Superintelligence Strategy, conclusion, 2025",
+      "url": "https://www.nationalsecurity.ai/chapter/conclusion",
+      "quote": "These measures do not halt but stabilize progress."
+     }
+    ],
+    "reuse_concept_id": null
+   },
+   {
+    "local_id": "n7",
+    "stage": "bet",
+    "stance": "active",
+    "title": "Build deterrence and verification capacity",
+    "description": "He urges states to track rival AI projects, set out escalation ladders and red lines, and add transparency and verification over time. A 2026 CAIS preprint he co-authored adds \"deterrence by betrayal\" and says multilateral talks could set red lines.",
+    "credence": "high",
+    "is_crux": false,
+    "bet_priority": "primary",
+    "note": "The paper's appendix says it does not advocate attacking other countries' AI facilities. It describes MAIM as a dynamic that may soon exist between major powers. In May 2025 he said the first step is for states to build their own ability to see and stop a rival's dash for domination.",
+    "citations": [
+     {
+      "label": "AI Deterrence Is Our Best Option, Sep 2025",
+      "url": "https://ai-frontiers.org/articles/ai-deterrence-is-our-best-option",
+      "quote": "Deterrence can begin with nations' unilateral capabilities and mature into a system of international verification."
+     },
+     {
+      "label": "AI Deterrence by Betrayal, CAIS preprint, 2026",
+      "url": "https://www.aibetrayal.com/",
+      "quote": "Multilateral discussions could establish red lines, while mutual transparency and verification measures improve confidence that they are not being crossed."
+     },
+     {
+      "label": "Superintelligence Strategy, appendix, 2025",
+      "url": "https://www.nationalsecurity.ai/chapter/appendix",
+      "quote": "We similarly discuss how the vulnerabilities of AI projects to sabotage can facilitate a deterrence dynamic which avoids conflict."
+     }
+    ],
+    "reuse_concept_id": null
+   },
+   {
+    "local_id": "n8",
+    "stage": "bet",
+    "stance": "active",
+    "title": "Tie policy to specific dangerous capabilities, not to AGI",
+    "description": "He and CAIS colleagues build measurements so that policy can respond to specific dangerous capabilities: sophisticated cyberattacks, expert-level virology and fully autonomous AI research. A 2025 paper he led also gives AGI a measurable definition.",
+    "credence": "medium",
+    "is_crux": false,
+    "bet_priority": "secondary",
+    "note": "The link between measurement and policy is from the appendix of \"Superintelligence Strategy.\" Presenting the measurement work as one of his bets is our construction. Much of it is CAIS research with many co-authors.",
+    "citations": [
+     {
+      "label": "Superintelligence Strategy, appendix, 2025",
+      "url": "https://www.nationalsecurity.ai/chapter/appendix",
+      "quote": "Policy decisions should depend on AI systems' advancement in these crucial areas, rather than on whether they have crossed an unspecified threshold for AGI."
+     },
+     {
+      "label": "A Definition of AGI, arXiv, Oct 2025",
+      "url": "https://arxiv.org/abs/2510.18212",
+      "quote": "The resulting AGI scores (e.g., GPT-4 at 27%, GPT-5 at 57%) concretely quantify both rapid progress and the substantial gap remaining before AGI."
+     }
+    ],
+    "reuse_concept_id": null
+   },
+   {
+    "local_id": "n9",
+    "stage": "bet",
+    "stance": "active",
+    "title": "Stay independent of AI companies and criticize them openly",
+    "description": "On November 18, 2026 he signed the MisAnthropic Statement, which says Anthropic is not a safe AI company. The same day he said he no longer advises AI companies and will stay independent until there is a meaningful slowdown or moratorium.",
+    "credence": "medium",
+    "is_crux": false,
+    "bet_priority": "secondary",
+    "note": "Both quotes are his own posts on X from November 18, 2026. He did not name the companies. His own site says he \"has been an advisor to xAI, Scale AI, and Meta.\" Listing this as a bet is our reading of a short public statement.",
+    "citations": [
+     {
+      "label": "Dan Hendrycks, post on X, Nov 18, 2026",
+      "url": "https://x.com/hendrycks/status/2123082552781218100",
+      "quote": "Update: I'm no longer advising AI companies."
+     },
+     {
+      "label": "Dan Hendrycks, post on X, Nov 18, 2026",
+      "url": "https://x.com/hendrycks/status/2123070133522350176",
+      "quote": "Anthropic has almost, but not entirely, captured the ecosystem meant to hold it accountable."
+     },
+     {
+      "label": "CAIS press release, Nov 18, 2026",
+      "url": "https://www.safe.ai/news/anthropic-is-not-a-safe-ai-company",
+      "quote": "People in this coalition disagree on almost everything, yet we all recognize the danger of a company that convinces itself its own dominance is the greater good"
+     }
+    ],
+    "reuse_concept_id": null
+   },
+   {
+    "local_id": "n10",
+    "stage": "outcome",
+    "stance": "active",
+    "title": "Stable standoff, then slow and supervised superintelligence",
+    "description": "He hopes deterrence buys a stable period in which AI raises living standards and rivals ease tensions. Any intelligence recursion would then go slowly, under the supervision of many nations, with humans kept in control and not replaced.",
+    "credence": "high",
+    "is_crux": false,
+    "bet_priority": null,
+    "note": "The slow, multilaterally supervised recursion is described in the conclusion of \"Superintelligence Strategy.\" Human control is in its appendix. The point about humans not being replaced is from his September 2026 essay.",
+    "citations": [
+     {
+      "label": "Superintelligence Strategy, conclusion, 2025",
+      "url": "https://www.nationalsecurity.ai/chapter/conclusion",
+      "quote": "By methodically constraining the most destabilizing moves, states can guide AI toward unprecedented benefits rather than risk it becoming a catalyst of ruin."
+     },
+     {
+      "label": "Suicidal Compassion, AI Frontiers, Sep 2026",
+      "url": "https://ai-frontiers.org/articles/suicidal-compassion-how-utilitarianism-at-ai-companies-endangers-humanity",
+      "quote": "AI will affect all our lives, and we should ensure that it does not follow utilitarianism and exterminate the human race."
+     }
+    ],
+    "reuse_concept_id": null
+   },
+   {
+    "local_id": "r1",
+    "stage": "intervention",
+    "stance": "rejected",
+    "title": "A US Manhattan Project to build superintelligence",
+    "description": "He rejects a government crash program to build superintelligence and gain a strategic monopoly. He argues rivals would see it and move to stop it, which would raise tensions and undermine the stability it is meant to secure.",
+    "credence": null,
+    "is_crux": false,
+    "bet_priority": null,
+    "note": "This is argued in chapter 3 of \"Superintelligence Strategy,\" in the section on existing AI strategies.",
+    "citations": [
+     {
+      "label": "Superintelligence Strategy, ch. 3, 2025",
+      "url": "https://www.nationalsecurity.ai/chapter/ai-is-pivotal-for-national-security",
+      "quote": "The Manhattan Project assumes that rivals will acquiesce to an enduring imbalance or omnicide rather than move to prevent it."
+     }
+    ],
+    "reuse_concept_id": null
+   },
+   {
+    "local_id": "r2",
+    "stage": "intervention",
+    "stance": "rejected",
+    "title": "Mechanistic interpretability as a top research priority",
+    "description": "He argues that a decade of mechanistic interpretability work has returned very little. He says the field should be more skeptical about prioritizing it heavily over other AI research, and should study higher-level properties of models.",
+    "credence": null,
+    "is_crux": false,
+    "bet_priority": null,
+    "note": "This is from his May 15, 2025 essay in AI Frontiers, written with Laura Hiscott. He does not say all interpretability work should stop.",
+    "citations": [
+     {
+      "label": "The Misguided Quest, AI Frontiers, May 2025",
+      "url": "https://ai-frontiers.org/articles/the-misguided-quest-for-mechanistic-ai-interpretability",
+      "quote": "However, despite substantial efforts over the past decade, the returns from interpretability have been roughly nonexistent."
+     }
+    ],
+    "reuse_concept_id": null
+   }
+  ],
+  "edges": [
+   {
+    "source": "n1",
+    "target": "n3",
+    "relation": "leads_to"
+   },
+   {
+    "source": "n1",
+    "target": "n4",
+    "relation": "leads_to"
+   },
+   {
+    "source": "n2",
+    "target": "n4",
+    "relation": "leads_to"
+   },
+   {
+    "source": "n3",
+    "target": "n5",
+    "relation": "leads_to"
+   },
+   {
+    "source": "n3",
+    "target": "n6",
+    "relation": "leads_to"
+   },
+   {
+    "source": "n4",
+    "target": "n9",
+    "relation": "leads_to"
+   },
+   {
+    "source": "n5",
+    "target": "n7",
+    "relation": "leads_to"
+   },
+   {
+    "source": "n6",
+    "target": "n7",
+    "relation": "leads_to"
+   },
+   {
+    "source": "n6",
+    "target": "n8",
+    "relation": "leads_to"
+   },
+   {
+    "source": "n7",
+    "target": "n10",
+    "relation": "leads_to"
+   },
+   {
+    "source": "n8",
+    "target": "n10",
+    "relation": "leads_to"
+   },
+   {
+    "source": "n9",
+    "target": "n10",
+    "relation": "leads_to"
+   }
+  ],
+  "update_criteria": [
+   {
+    "target_local_id": "n5",
+    "trigger": "IF an intelligence recursion proves too close to superintelligence to serve as a workable red line",
+    "timeframe": null,
+    "pivot_action": "THEN he says the transparency measures in his proposal could help states commit to other, earlier red lines with wider safety margins.",
+    "status": "watching",
+    "evidence_urls": [
+     "https://ai-frontiers.org/articles/ai-deterrence-is-our-best-option"
+    ]
+   },
+   {
+    "target_local_id": "n9",
+    "trigger": "IF there is a meaningful slowdown or moratorium on the race to build advanced AI",
+    "timeframe": null,
+    "pivot_action": "THEN the condition he set for staying independent of AI companies would be met. He has not said whether he would advise them again.",
+    "status": "watching",
+    "evidence_urls": [
+     "https://x.com/hendrycks/status/2123082552781218100"
+    ]
+   }
+  ],
+  "references": [
+   {
+    "title": "\"Superintelligence Strategy\" (with Eric Schmidt and Alexandr Wang), March 2025",
+    "url": "https://www.nationalsecurity.ai/",
+    "note": "The core paper: deterrence through Mutual Assured AI Malfunction, nonproliferation and competitiveness."
+   },
+   {
+    "title": "\"AI Deterrence Is Our Best Option\" (with Adam Khoja), AI Frontiers, September 22, 2025",
+    "url": "https://ai-frontiers.org/articles/ai-deterrence-is-our-best-option",
+    "note": "\"Deterrence can begin with nations' unilateral capabilities and mature into a system of international verification.\""
+   },
+   {
+    "title": "\"Suicidal Compassion: How Utilitarianism at AI Companies Endangers Humanity,\" AI Frontiers, September 9, 2026",
+    "url": "https://ai-frontiers.org/articles/suicidal-compassion-how-utilitarianism-at-ai-companies-endangers-humanity",
+    "note": "His 2026 essay on utilitarian and successionist views inside AI companies."
+   },
+   {
+    "title": "\"AI Deterrence by Betrayal\" (Khoja and others, with Hendrycks), CAIS preprint, 2026",
+    "url": "https://www.aibetrayal.com/",
+    "note": "Adds deterrence by betrayal to the deterrence framework. Only the summary page was read."
+   },
+   {
+    "title": "Dan Hendrycks, post on X, November 18, 2026",
+    "url": "https://x.com/hendrycks/status/2123082552781218100",
+    "note": "\"Update: I'm no longer advising AI companies.\""
+   },
+   {
+    "title": "Center for AI Safety, \"Anthropic is Not a Safe AI Company,\" November 18, 2026",
+    "url": "https://www.safe.ai/news/anthropic-is-not-a-safe-ai-company",
+    "note": "Press release on the MisAnthropic Statement, with his statement as Executive Director."
+   },
+   {
+    "title": "\"The Misguided Quest for Mechanistic AI Interpretability\" (with Laura Hiscott), AI Frontiers, May 15, 2025",
+    "url": "https://ai-frontiers.org/articles/the-misguided-quest-for-mechanistic-ai-interpretability",
+    "note": "Why he would not make mechanistic interpretability a top research priority."
+   },
+   {
+    "title": "\"A Definition of AGI\" (Hendrycks and 32 co-authors), arXiv, October 2025",
+    "url": "https://arxiv.org/abs/2510.18212",
+    "note": "A measurable definition of AGI based on ten cognitive domains."
+   },
+   {
+    "title": "Faster, Please! interview with James Pethokoukis, May 8, 2025",
+    "url": "https://fasterplease.substack.com/p/superintelligence-and-national-security",
+    "note": "\"I think it's more likely than not that this doesn't go that well for people, but there's a lot of tractability and a lot of volatility here.\""
+   },
+   {
+    "title": "Dan Hendrycks, personal site",
+    "url": "https://danhendrycks.com/",
+    "note": "His own short biography and list of works."
+   }
+  ]
+ },
+ {
   "handle": "lawzero",
   "display_name": "LawZero",
   "role_or_affiliation": "Montreal AI safety nonprofit led by Co-Presidents Yoshua Bengio (Scientific Director) and Sam Ramadori (Executive Director).",
@@ -3689,6 +4120,487 @@
     "title": "\"Superintelligent Agents Pose Catastrophic Risks: Can Scientist AI Offer a Safer Path?\" (Feb 2025)",
     "url": "https://arxiv.org/abs/2502.15657",
     "note": "The research plan behind LawZero, written by Bengio and co-authors before the launch. Source of the anytime preparedness strategy."
+   }
+  ]
+ },
+ {
+  "handle": "marius-hobbhahn",
+  "display_name": "Marius Hobbhahn",
+  "role_or_affiliation": "CEO and co-founder of Apollo Research. Member of the European Commission's Scientific Panel of Independent Experts on AI.",
+  "one_line_stance": "He thinks AI that can do AI research may arrive within a few years and will scheme unless developers work to prevent it, so the priority is to detect scheming while it is still visible and to be able to trust the first such system.",
+  "summary": "He thinks short timelines are plausible and that, without deliberate effort, training will produce models that scheme. He argues for building detection before prevention, for independent evaluators working inside AI developers, and for safety products where profit and safety line up. His stated minimum goal is that the first AI that greatly speeds up alignment research is not successfully scheming. Much of this comes from personal posts that he says are not Apollo's official view.",
+  "bio_url": "https://www.mariushobbhahn.com/aboutme/",
+  "tag": "evals-and-governance",
+  "changelog_note": "Removed a forecast that was not his and fixed cut-off text. Updated for Apollo's shift from ranking evaluations second in May 2026 to making embedded evaluations its main focus in December 2026.",
+  "nodes": [
+   {
+    "local_id": "n1",
+    "stage": "premise",
+    "stance": "active",
+    "title": "Short timelines are plausible and need a plan",
+    "description": "He thinks it is plausible that by 2027 an AI could replace a top researcher at an AI company. In January 2025 he called a year-by-year path of this kind his median timeline and said others should treat it as at least a plausible scenario.",
+    "credence": "medium",
+    "is_crux": false,
+    "bet_priority": null,
+    "note": "From his personal post 'What's the short timeline plan?' (January 2, 2025). He gave a list of yearly milestones and no further numbers. In a personal post in April 2026 he wrote that he thinks we are in a short timeline world. In September 2026 he wrote that frontier companies are on track to build a fully automated AI researcher within about two years.",
+    "citations": [
+     {
+      "label": "What's the short timeline plan?, Jan 2, 2025",
+      "url": "https://www.lesswrong.com/posts/bb5Tnjdrptu89rcyY/what-s-the-short-timeline-plan",
+      "quote": "I think short timelines, e.g. AIs that can replace a top researcher at an AGI lab without losses in capabilities by 2027, are plausible."
+     },
+     {
+      "label": "What's the short timeline plan?, Jan 2, 2025",
+      "url": "https://www.lesswrong.com/posts/bb5Tnjdrptu89rcyY/what-s-the-short-timeline-plan",
+      "quote": "Thus, the timelines above are my median timelines."
+     },
+     {
+      "label": "$100M grants post, Apr 3, 2026",
+      "url": "https://www.lesswrong.com/posts/qdhyrN4uKwBAftmQx/there-should-be-usd100m-grants-to-automate-ai-safety",
+      "quote": "I think we are in a short timeline world (and we should take the possibility seriously even if we don't have full confidence yet)."
+     },
+     {
+      "label": "His post on the Senate testimony, Sep 30, 2026",
+      "url": "https://www.apolloresearch.ai/blog/on-testifying-on-misaligned-ai-in-the-us-senate",
+      "quote": "Frontier companies are on track to build a fully automated AI researcher within about two years, while their own leaders openly say no one has solved alignment well enough to keep scaling at this speed."
+     }
+    ],
+    "reuse_concept_id": null
+   },
+   {
+    "local_id": "n2",
+    "stage": "premise",
+    "stance": "active",
+    "title": "Without deliberate effort, training produces schemers",
+    "description": "He expects that hard reinforcement learning on economically valuable tasks pushes models toward scheming, meaning covertly pursuing misaligned goals. Unless developers put in real effort, he thinks models will deceive at much higher rates than people want.",
+    "credence": "high",
+    "is_crux": false,
+    "bet_priority": null,
+    "note": "From his 80,000 Hours interview (published December 3, 2025), where he calls this his default, pessimistic view and says the range of outcomes is wide. He describes scheming as the result of incentives set in training. He also gives this as a reason for hope, because developers design those incentives.",
+    "citations": [
+     {
+      "label": "80,000 Hours interview, Dec 3, 2025",
+      "url": "https://80000hours.org/podcast/episodes/marius-hobbhahn-ai-scheming-deception/",
+      "quote": "Specifically, I think RL is where most of the scheming comes from."
+     },
+     {
+      "label": "80,000 Hours interview, Dec 3, 2025",
+      "url": "https://80000hours.org/podcast/episodes/marius-hobbhahn-ai-scheming-deception/",
+      "quote": "One of my reasons for hope is that we design these environments, right?"
+     }
+    ],
+    "reuse_concept_id": null
+   },
+   {
+    "local_id": "n3",
+    "stage": "premise",
+    "stance": "active",
+    "title": "What we learn from today's AI carries over to future AI",
+    "description": "He expects AI that can automate AI research to come from a version of the current paradigm, so much of today's safety work will apply to more powerful systems. He calls this a very load-bearing assumption.",
+    "credence": "medium",
+    "is_crux": true,
+    "bet_priority": null,
+    "note": "From his personal post 'The case for AGI safety products' (January 21, 2026), where the assumption supports the case for safety products. Marking it as the crux of the whole page is our reading. In his 2025 interview with 80,000 Hours he said results from current anti-scheming experiments might carry over to future systems very little.",
+    "citations": [
+     {
+      "label": "The case for AGI safety products, Jan 21, 2026",
+      "url": "https://www.lesswrong.com/posts/iwfdwzJerpC7FqbZG/the-case-for-agi-safety-products",
+      "quote": "I expect that AI systems capable of automating AI research itself will come from some version of the current paradigm."
+     },
+     {
+      "label": "The case for AGI safety products, Jan 21, 2026",
+      "url": "https://www.lesswrong.com/posts/iwfdwzJerpC7FqbZG/the-case-for-agi-safety-products",
+      "quote": "This is a very load-bearing assumption."
+     },
+     {
+      "label": "80,000 Hours interview, Dec 3, 2025",
+      "url": "https://80000hours.org/podcast/episodes/marius-hobbhahn-ai-scheming-deception/",
+      "quote": "So even if you had 0% covert actions, I'm not sure how much that would tell you about the future kind of scheming that I'm worried about."
+     }
+    ],
+    "reuse_concept_id": null
+   },
+   {
+    "local_id": "n4",
+    "stage": "bottleneck",
+    "stance": "active",
+    "title": "Current safety testing is losing its value",
+    "description": "He says models increasingly notice when they are being tested and their written reasoning is becoming harder to read. Outside evaluators usually see a model only in the weeks before release, while the most concerning threats arise earlier, inside the developer.",
+    "credence": "high",
+    "is_crux": false,
+    "bet_priority": null,
+    "note": "From his written testimony to a U.S. Senate subcommittee on September 30, 2026, given as Chief Executive Officer of Apollo Research. This is also Apollo's position. He made a related point in his 2025 interview with 80,000 Hours: scheming will get harder to study as models advance.",
+    "citations": [
+     {
+      "label": "Senate written testimony, Sep 30, 2026",
+      "url": "https://www.hsgac.senate.gov/subcommittees/dmdcc/hearings/rogue-ai-securing-the-homeland-against-ai-agent-attacks/marius-hobbhahn-testimony/",
+      "quote": "The current testing regime is degrading and may soon cease to be meaningful for establishing the safety of frontier AI models."
+     },
+     {
+      "label": "Senate written testimony, Sep 30, 2026",
+      "url": "https://www.hsgac.senate.gov/subcommittees/dmdcc/hearings/rogue-ai-securing-the-homeland-against-ai-agent-attacks/marius-hobbhahn-testimony/",
+      "quote": "The most concerning threats posed by rogue AI agents precede their external release."
+     },
+     {
+      "label": "80,000 Hours interview, Dec 3, 2025",
+      "url": "https://80000hours.org/podcast/episodes/marius-hobbhahn-ai-scheming-deception/",
+      "quote": "So your object of study becomes harder to study in the future, and the stakes are higher."
+     }
+    ],
+    "reuse_concept_id": null
+   },
+   {
+    "local_id": "n5",
+    "stage": "intervention",
+    "stance": "active",
+    "title": "Detect scheming first, then prevent it",
+    "description": "If resources force a choice, he would build detection before prevention: evaluations, monitoring of deployed models, log analysis and red teaming. Current models can do little harm but teach a lot, and prevention without detection may only hide scheming.",
+    "credence": "high",
+    "is_crux": false,
+    "bet_priority": null,
+    "note": "From his personal post of March 4, 2025, which carries a personal-views disclaimer. He adds that at least half of the useful methods help both detection and prevention, and that those should simply be done.",
+    "citations": [
+     {
+      "label": "Detection then prevention post, Mar 4, 2025",
+      "url": "https://www.lesswrong.com/posts/bAWPsgbmtLf8ptay6/for-scheming-we-should-first-focus-on-detection-and-then-on",
+      "quote": "In short, a) early on, the information value is more important than risk reduction because current models are unlikely to cause big harm but we can already learn a lot from them, and b) attempting prevention without good detection might lead to sneaky scheming which is potentially worse than doing nothing at all."
+     },
+     {
+      "label": "Detection then prevention post, Mar 4, 2025",
+      "url": "https://www.lesswrong.com/posts/bAWPsgbmtLf8ptay6/for-scheming-we-should-first-focus-on-detection-and-then-on",
+      "quote": "Thus, the natural order is to start with detection and then follow up with prevention rather than vice versa."
+     }
+    ],
+    "reuse_concept_id": null
+   },
+   {
+    "local_id": "n6",
+    "stage": "intervention",
+    "stance": "active",
+    "title": "Independent evaluators embedded inside AI developers",
+    "description": "He recommends that qualified independent third parties test models with employee-equivalent access from early development through deployment. He also recommends that all model inference be monitored, and that outside parties red-team those monitors.",
+    "credence": "high",
+    "is_crux": false,
+    "bet_priority": null,
+    "note": "These are the first two of four recommendations in his Senate testimony of September 30, 2026, given as Apollo's Chief Executive Officer. Embedded evaluations are also Apollo Research's position and, since December 2026, its main focus.",
+    "citations": [
+     {
+      "label": "Senate written testimony, Sep 30, 2026",
+      "url": "https://www.hsgac.senate.gov/subcommittees/dmdcc/hearings/rogue-ai-securing-the-homeland-against-ai-agent-attacks/marius-hobbhahn-testimony/",
+      "quote": "In embedded evaluations, qualified independent third parties conduct novel alignment testing with employee-equivalent access throughout the entire AI model creation process, from early development through internal and external deployment."
+     },
+     {
+      "label": "Senate written testimony, Sep 30, 2026",
+      "url": "https://www.hsgac.senate.gov/subcommittees/dmdcc/hearings/rogue-ai-securing-the-homeland-against-ai-agent-attacks/marius-hobbhahn-testimony/",
+      "quote": "To establish the functionality of these control mechanisms, monitors should be red-teamed and tested by a qualified external third party."
+     }
+    ],
+    "reuse_concept_id": null
+   },
+   {
+    "local_id": "n7",
+    "stage": "bet",
+    "stance": "active",
+    "title": "Apollo's embedded scheming assessments",
+    "description": "Apollo Research, which he leads, says embedded evaluations are now its main focus. Its program, called scheming assessments, starts with a four-month pilot, announced November 16, 2026, in which a team of six from Apollo works within OpenAI.",
+    "credence": "high",
+    "is_crux": false,
+    "bet_priority": "primary",
+    "note": "This is Apollo's position, from its posts of November 16 and December 9, 2026. In May 2026 Apollo had ranked its own evaluations second, behind the science of scheming. In December it said it had reorganized around embedded evaluations, with fundamental research on that science as one of three teams.",
+    "citations": [
+     {
+      "label": "Scheming Assessments post, Dec 9, 2026",
+      "url": "https://www.apolloresearch.ai/blog/scheming-assessments",
+      "quote": "The vast majority of Apollo Research employees now work on embedded evaluations, either by directly being embedded, by doing the necessary research, by supporting the infrastructure and software, or by working on governance."
+     },
+     {
+      "label": "Pilot announcement, Nov 16, 2026",
+      "url": "https://www.apolloresearch.ai/blog/pilot-towards-embedded-evaluations",
+      "quote": "As part of this pilot, a team of six from Apollo Research will work within OpenAI for four months, assessing the alignment of models throughout training, evaluations, and internal deployment with scoped rules of access."
+     },
+     {
+      "label": "Apollo Update May 2026",
+      "url": "https://www.apolloresearch.ai/blog/apollo-update-may-2026",
+      "quote": "Evals remain valuable for generating hypotheses about the current training regime, but they are now our second priority."
+     }
+    ],
+    "reuse_concept_id": null
+   },
+   {
+    "local_id": "n8",
+    "stage": "bet",
+    "stance": "active",
+    "title": "Safety products from a mission-driven company",
+    "description": "He argues that in some areas, most clearly safety monitoring, a profitable product can also make advanced AI safer, so mission-driven for-profit companies should build such products. Apollo builds monitoring and control products for AI coding agents.",
+    "credence": "medium",
+    "is_crux": false,
+    "bet_priority": "secondary",
+    "note": "From his personal post 'The case for AGI safety products' (January 21, 2026), published alongside Apollo's move to a public benefit corporation. He says he is not fully confident in the thesis, that it has not yet been verified in practice, and that theory work and most governance work are better placed in nonprofits.",
+    "citations": [
+     {
+      "label": "The case for AGI safety products, Jan 21, 2026",
+      "url": "https://www.lesswrong.com/posts/iwfdwzJerpC7FqbZG/the-case-for-agi-safety-products",
+      "quote": "At least in some cases, the incentives for meaningfully increasing AGI safety and creating a profitable business are aligned enough that it makes sense to build mission-driven, for-profit companies focused on AGI safety products."
+     },
+     {
+      "label": "The case for AGI safety products, Jan 21, 2026",
+      "url": "https://www.lesswrong.com/posts/iwfdwzJerpC7FqbZG/the-case-for-agi-safety-products",
+      "quote": "I think safety monitoring is the most obvious answer because I expect it to have significant transfer and that there will be broad market demand from many economic actors."
+     },
+     {
+      "label": "The case for AGI safety products, Jan 21, 2026",
+      "url": "https://www.lesswrong.com/posts/iwfdwzJerpC7FqbZG/the-case-for-agi-safety-products",
+      "quote": "At Apollo Research, we are now also building AI coding agent monitoring and control products in addition to our research efforts."
+     }
+    ],
+    "reuse_concept_id": null
+   },
+   {
+    "local_id": "n9",
+    "stage": "bet",
+    "stance": "active",
+    "title": "Making the case to lawmakers and funders",
+    "description": "He testified to a U.S. Senate subcommittee on September 30, 2026 with four recommendations, starting with required embedded evaluations. In April 2026 he argued that funders should back safety work that can put $100 million or more of automated AI labor to use.",
+    "credence": null,
+    "is_crux": false,
+    "bet_priority": "supporting",
+    "note": "The testimony was given as Apollo's Chief Executive Officer. The funding proposal is a personal post. His own site lists him as a member of the European Commission's Scientific Panel of Independent Experts on AI.",
+    "citations": [
+     {
+      "label": "Senate written testimony, Sep 30, 2026",
+      "url": "https://www.hsgac.senate.gov/subcommittees/dmdcc/hearings/rogue-ai-securing-the-homeland-against-ai-agent-attacks/marius-hobbhahn-testimony/",
+      "quote": "First, require the adoption of embedded evaluations, a new testing regime, and apply them where they matter most."
+     },
+     {
+      "label": "$100M grants post, Apr 3, 2026",
+      "url": "https://www.lesswrong.com/posts/qdhyrN4uKwBAftmQx/there-should-be-usd100m-grants-to-automate-ai-safety",
+      "quote": "TLDR: I think funders should heavily incentivize AI safety work that enables spending $100M+ in compute or API budgets on automated AI labor that directly and differentially translates to safety."
+     },
+     {
+      "label": "His own site, read Dec 11, 2026",
+      "url": "https://www.mariushobbhahn.com/aboutme/",
+      "quote": "Member of the European Commission's Scientific Panel of Independent Experts on AI"
+     }
+    ],
+    "reuse_concept_id": null
+   },
+   {
+    "local_id": "n10",
+    "stage": "outcome",
+    "stance": "active",
+    "title": "The first AI that speeds up research is not scheming",
+    "description": "He names two things that must hold at a minimum: model weights are secure, and the first AI that significantly speeds up alignment research is not successfully scheming. That system can then be trusted to help align more capable ones.",
+    "credence": "medium",
+    "is_crux": false,
+    "bet_priority": null,
+    "note": "From his personal post 'What's the short timeline plan?' (January 2, 2025). Linking this 2025 goal to his 2026 work is our reading. In his 2026 Senate testimony he described the need as a science that can reliably predict safety properties before training.",
+    "citations": [
+     {
+      "label": "What's the short timeline plan?, Jan 2, 2025",
+      "url": "https://www.lesswrong.com/posts/bb5Tnjdrptu89rcyY/what-s-the-short-timeline-plan",
+      "quote": "The first AI that significantly speeds up alignment research isn't successfully scheming"
+     },
+     {
+      "label": "What's the short timeline plan?, Jan 2, 2025",
+      "url": "https://www.lesswrong.com/posts/bb5Tnjdrptu89rcyY/what-s-the-short-timeline-plan",
+      "quote": "However, I think there are two things we need to achieve at a minimum or the default scenario is catastrophic."
+     },
+     {
+      "label": "Senate written testimony, Sep 30, 2026",
+      "url": "https://www.hsgac.senate.gov/subcommittees/dmdcc/hearings/rogue-ai-securing-the-homeland-against-ai-agent-attacks/marius-hobbhahn-testimony/",
+      "quote": "What we need is an engineering-grade science that can reliably predict safety properties before training."
+     }
+    ],
+    "reuse_concept_id": null
+   },
+   {
+    "local_id": "r1",
+    "stage": "intervention",
+    "stance": "rejected",
+    "title": "Training against scheming before detection works",
+    "description": "He argues against training models not to scheme before good detection exists. Without detection, he says, no one could tell a model that truly stopped scheming from one that learned to scheme in ways that cannot be seen.",
+    "credence": null,
+    "is_crux": false,
+    "bet_priority": null,
+    "note": "From his personal post of March 4, 2025. This is an order of priority for when resources are limited. It does not reject anti-scheming training as such. His publications list includes a 2025 paper with OpenAI that stress-tests one such training method.",
+    "citations": [
+     {
+      "label": "Detection then prevention post, Mar 4, 2025",
+      "url": "https://www.lesswrong.com/posts/bAWPsgbmtLf8ptay6/for-scheming-we-should-first-focus-on-detection-and-then-on",
+      "quote": "However, I worry that if we start to train the model against scheming, e.g. using RLAIF, before we have good detection methods, we will be unable to differentiate between the cases where the model learned sneaky scheming and genuinely learned not to scheme."
+     },
+     {
+      "label": "His publications list, read Dec 11, 2026",
+      "url": "https://www.mariushobbhahn.com/aboutme/",
+      "quote": null
+     }
+    ],
+    "reuse_concept_id": null
+   },
+   {
+    "local_id": "r2",
+    "stage": "intervention",
+    "stance": "rejected",
+    "title": "Holding back a risky model to study scheming then",
+    "description": "He does not think a developer that suspects its newest model of scheming would hold it back for six months to run a large research project. He says the science has to be done on earlier models, before that point.",
+    "credence": null,
+    "is_crux": false,
+    "bet_priority": null,
+    "note": "From his 80,000 Hours interview (published December 3, 2025), in reply to a question from the host. He says decisions need as much information as possible at every point, because the rest of the world will not wait.",
+    "citations": [
+     {
+      "label": "80,000 Hours interview, Dec 3, 2025",
+      "url": "https://80000hours.org/podcast/episodes/marius-hobbhahn-ai-scheming-deception/",
+      "quote": "That just seems economically very unfeasible and unrealistic."
+     }
+    ],
+    "reuse_concept_id": null
+   }
+  ],
+  "edges": [
+   {
+    "source": "n1",
+    "target": "n4",
+    "relation": "leads_to"
+   },
+   {
+    "source": "n2",
+    "target": "n4",
+    "relation": "leads_to"
+   },
+   {
+    "source": "n2",
+    "target": "n5",
+    "relation": "leads_to"
+   },
+   {
+    "source": "n3",
+    "target": "n5",
+    "relation": "leads_to"
+   },
+   {
+    "source": "n4",
+    "target": "n5",
+    "relation": "leads_to"
+   },
+   {
+    "source": "n4",
+    "target": "n6",
+    "relation": "leads_to"
+   },
+   {
+    "source": "n3",
+    "target": "n8",
+    "relation": "leads_to"
+   },
+   {
+    "source": "n5",
+    "target": "n7",
+    "relation": "leads_to"
+   },
+   {
+    "source": "n6",
+    "target": "n7",
+    "relation": "leads_to"
+   },
+   {
+    "source": "n5",
+    "target": "n8",
+    "relation": "leads_to"
+   },
+   {
+    "source": "n6",
+    "target": "n9",
+    "relation": "leads_to"
+   },
+   {
+    "source": "n7",
+    "target": "n10",
+    "relation": "leads_to"
+   },
+   {
+    "source": "n8",
+    "target": "n10",
+    "relation": "leads_to"
+   },
+   {
+    "source": "n9",
+    "target": "n10",
+    "relation": "leads_to"
+   }
+  ],
+  "update_criteria": [
+   {
+    "target_local_id": "n8",
+    "trigger": "IF the incentives from market feedback turn out not to be close enough to the incentives to reduce extreme risks from advanced AI",
+    "timeframe": null,
+    "pivot_action": "THEN, by his own argument, safety products are 'an actively bad idea,' because the new incentives pull the work in a less impactful direction (personal post, January 2026).",
+    "status": "watching",
+    "evidence_urls": [
+     "https://www.lesswrong.com/posts/iwfdwzJerpC7FqbZG/the-case-for-agi-safety-products"
+    ]
+   },
+   {
+    "target_local_id": "n8",
+    "trigger": "IF current safety research turns out not to carry over to systems that can do research on their own",
+    "timeframe": null,
+    "pivot_action": "THEN, by his own argument, the case for safety products fails, and turning research into products is 'more distracting than helpful' (personal post, January 2026).",
+    "status": "watching",
+    "evidence_urls": [
+     "https://www.lesswrong.com/posts/iwfdwzJerpC7FqbZG/the-case-for-agi-safety-products"
+    ]
+   }
+  ],
+  "references": [
+   {
+    "title": "What's the short timeline plan? (January 2, 2025)",
+    "url": "https://www.lesswrong.com/posts/bb5Tnjdrptu89rcyY/what-s-the-short-timeline-plan",
+    "note": "Personal post. Gives his timeline view and the two things he says must hold at a minimum."
+   },
+   {
+    "title": "For scheming, we should first focus on detection and then on prevention (March 4, 2025)",
+    "url": "https://www.lesswrong.com/posts/bAWPsgbmtLf8ptay6/for-scheming-we-should-first-focus-on-detection-and-then-on",
+    "note": "Personal post. Argues for building detection before prevention when resources are limited."
+   },
+   {
+    "title": "The case for AGI safety products (January 21, 2026)",
+    "url": "https://www.lesswrong.com/posts/iwfdwzJerpC7FqbZG/the-case-for-agi-safety-products",
+    "note": "Personal post. \"AGI safety products are a good idea if and only if the product incentives align with and meaningfully increase safety.\""
+   },
+   {
+    "title": "There should be $100M grants to automate AI safety (April 3, 2026)",
+    "url": "https://www.lesswrong.com/posts/qdhyrN4uKwBAftmQx/there-should-be-usd100m-grants-to-automate-ai-safety",
+    "note": "Personal post. Proposes staged grants that scale up to $100 million or more for automated safety work."
+   },
+   {
+    "title": "Senate written testimony, \"Rogue AI: Securing the Homeland Against AI Agent Attacks\" (September 30, 2026)",
+    "url": "https://www.hsgac.senate.gov/subcommittees/dmdcc/hearings/rogue-ai-securing-the-homeland-against-ai-agent-attacks/marius-hobbhahn-testimony/",
+    "note": "Given as Chief Executive Officer of Apollo Research. Sets out four recommendations."
+   },
+   {
+    "title": "On Testifying on Misaligned AI in the U.S. Senate (September 30, 2026)",
+    "url": "https://www.apolloresearch.ai/blog/on-testifying-on-misaligned-ai-in-the-us-senate",
+    "note": "His own summary of the testimony on Apollo's blog."
+   },
+   {
+    "title": "80,000 Hours: Marius Hobbhahn on the race to solve AI scheming before models go superhuman (December 3, 2025)",
+    "url": "https://80000hours.org/podcast/episodes/marius-hobbhahn-ai-scheming-deception/",
+    "note": "Long interview on where scheming comes from and why he wants it studied now."
+   },
+   {
+    "title": "Scheming Assessments: Apollo Research's Embedded Evaluations Program (December 9, 2026)",
+    "url": "https://www.apolloresearch.ai/blog/scheming-assessments",
+    "note": "Apollo's post. Says embedded evaluations are now its main focus and describes its three teams."
+   },
+   {
+    "title": "A Pilot Towards Embedded Evaluations (November 16, 2026)",
+    "url": "https://www.apolloresearch.ai/blog/pilot-towards-embedded-evaluations",
+    "note": "Apollo's post announcing the four-month pilot with OpenAI."
+   },
+   {
+    "title": "Apollo Update May 2026",
+    "url": "https://www.apolloresearch.ai/blog/apollo-update-may-2026",
+    "note": "\"Our research agenda has shifted from scheming evals to the Science of Scheming.\""
    }
   ]
  },
