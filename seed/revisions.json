@@ -4991,6 +4991,503 @@
   ]
  },
  {
+  "handle": "ethan-mollick",
+  "display_name": "Ethan Mollick",
+  "role_or_affiliation": "Associate Professor of Management at the Wharton School and Co-Director of its Generative AI Labs. Author of Co-Intelligence and Co-Existence.",
+  "one_line_stance": "He thinks today's AI can already reshape work and learning however the frontier is paced, and that people and organizations can still choose whether it enhances human work or only replaces it.",
+  "summary": "He thinks AI is improving exponentially but unevenly, and that current models are already enough to change large parts of the economy. His concern is that institutions move slowly and that the defaults for using AI are being set without planning. He runs experiments, teaches and writes to help people and organizations use AI in ways that enhance human work. He is not an AI safety researcher. He says the risks of future AI are real, and his own work is on present choices.",
+  "bio_url": "https://www.oneusefulthing.org",
+  "tag": "policy-and-governance",
+  "changelog_note": "Fixed cut-off text and broken quotes, rewrote every claim from his own posts, updated for late 2026, and removed two rejected paths that he did not reject.",
+  "nodes": [
+   {
+    "local_id": "n1",
+    "stage": "premise",
+    "stance": "active",
+    "title": "AI is improving exponentially but unevenly",
+    "description": "He thinks AI ability is still on an exponential curve but stays jagged: as good as experts at many tasks and well behind people at others. In November 2026 he called the newest models \"almost\" AGI, under his own limited definition of the term.",
+    "credence": "high",
+    "is_crux": false,
+    "bet_priority": null,
+    "note": "From his One Useful Thing posts of September, October and November 2026. His definition of AGI in the November post covers intellectual tasks done with a computer and leaves out physical work, work with other people and most whole jobs. He also says no one knows where the curve ends. In 2024 he still treated a plateau as one of four possible futures.",
+    "citations": [
+     {
+      "label": "The Overhang, Sep 18, 2026",
+      "url": "https://www.oneusefulthing.org/p/the-overhang",
+      "quote": "We are still on an exponential curve of AI development."
+     },
+     {
+      "label": "Fable 5.2 and Jagged AGI, Nov 9, 2026",
+      "url": "https://www.oneusefulthing.org/p/fable-52-and-jagged-agi",
+      "quote": "Even within my limited definition, there are still important areas in many tasks where AI is jagged enough to fall well behind human capability."
+     },
+     {
+      "label": "30 Months on the Exponential, Oct 20, 2026",
+      "url": "https://www.oneusefulthing.org/p/30-months-on-the-exponential-in-charts",
+      "quote": "Despite all the progress, the frontier of AI ability is still jagged, just as it was 30 months ago."
+     }
+    ],
+    "reuse_concept_id": null
+   },
+   {
+    "local_id": "n2",
+    "stage": "premise",
+    "stance": "active",
+    "title": "Today's AI is already enough to change the economy",
+    "description": "He argues that current models are already enough to change how large parts of the economy work, and that most of what they can do goes unused. A slowdown at the frontier would not undo this, so change is coming however the frontier is paced.",
+    "credence": "high",
+    "is_crux": false,
+    "bet_priority": null,
+    "note": "From 'The Overhang' (September 18, 2026), where he calls the gap between what models can do and what people do with them the capability overhang. He made the same point in July 2024, writing that no further advances were needed to see years of disruption.",
+    "citations": [
+     {
+      "label": "The Overhang, Sep 18, 2026",
+      "url": "https://www.oneusefulthing.org/p/the-overhang",
+      "quote": "If every lab stopped training new models tomorrow, that wouldn't change the fact that GPT-6 Astra and Fable 5.1 are already enough to change how large parts of the economy work."
+     },
+     {
+      "label": "The Overhang, Sep 18, 2026",
+      "url": "https://www.oneusefulthing.org/p/the-overhang",
+      "quote": "So change is coming no matter how the frontier is paced."
+     },
+     {
+      "label": "Confronting Impossible Futures, Jul 22, 2024",
+      "url": "https://www.oneusefulthing.org/p/confronting-impossible-futures",
+      "quote": "First, it ignores the very real fact that we do not need any further advances in AI technology to see years of future disruption."
+     }
+    ],
+    "reuse_concept_id": null
+   },
+   {
+    "local_id": "n3",
+    "stage": "premise",
+    "stance": "active",
+    "title": "The kind of change is still a human choice, for now",
+    "description": "He holds that change is inevitable but the type of change is not. Choices made now by individuals and organizations shape what AI means for work and learning, and his own projects still needed him to pick and steer them. He says this window may not last long.",
+    "credence": "high",
+    "is_crux": true,
+    "bet_priority": null,
+    "note": "He has said this since 2023 and repeated it in March and September 2026. Marking it as the claim his approach most depends on is our reading, not his wording. He flags the limit himself: in November 2026 he wrote that he wonders, a bit anxiously, how long the current phase will last.",
+    "citations": [
+     {
+      "label": "The Overhang, Sep 18, 2026",
+      "url": "https://www.oneusefulthing.org/p/the-overhang",
+      "quote": "Yet inevitable change does not mean the type of change is inevitable."
+     },
+     {
+      "label": "The Shape of the Thing, Mar 12, 2026",
+      "url": "https://www.oneusefulthing.org/p/the-shape-of-the-thing",
+      "quote": "When a technology is this powerful and this unsettled, the choices that individuals and organizations make right now matter more."
+     },
+     {
+      "label": "The Shape of the Thing, Mar 12, 2026",
+      "url": "https://www.oneusefulthing.org/p/the-shape-of-the-thing",
+      "quote": "The window to shape the Thing may not last long, but it is here now."
+     },
+     {
+      "label": "Fable 5.2 and Jagged AGI, Nov 9, 2026",
+      "url": "https://www.oneusefulthing.org/p/fable-52-and-jagged-agi",
+      "quote": "As a result, I think this phase of Jagged AGI is an exciting one, even as I wonder, a bit anxiously, how long it will last."
+     }
+    ],
+    "reuse_concept_id": null
+   },
+   {
+    "local_id": "n4",
+    "stage": "bottleneck",
+    "stance": "active",
+    "title": "Human systems move slower than AI does",
+    "description": "He says human systems and processes are slow to keep up with AI. A few people or small teams become far more productive, but AI is still built for one person at a time, so most organizations cannot yet turn that into gains for the whole organization.",
+    "credence": "high",
+    "is_crux": false,
+    "bet_priority": null,
+    "note": "From his posts of June, September and November 2026. In the November post he describes teams of two or three people doing the work of a department while their companies struggle to coordinate around them.",
+    "citations": [
+     {
+      "label": "The Overhang, Sep 18, 2026",
+      "url": "https://www.oneusefulthing.org/p/the-overhang",
+      "quote": "I think these concerns, along with a mounting set of other worries, come down to the same problem I have with my posts: how slowly our very human systems and processes work to keep up with the pace of AI development."
+     },
+     {
+      "label": "The Organizational AI Gap, Nov 30, 2026",
+      "url": "https://www.oneusefulthing.org/p/the-organizational-ai-gap",
+      "quote": "We now have a world where AI ability is increasing rapidly, but organizations are struggling to take advantage of that capability."
+     },
+     {
+      "label": "The twilight of the chatbots, Jun 30, 2026",
+      "url": "https://www.oneusefulthing.org/p/the-twilight-of-the-chatbots",
+      "quote": "The instability is what happens when institutions that move at the speed of people (or worse, committees) try to track a capability curve that is very much not human in nature."
+     }
+    ],
+    "reuse_concept_id": null
+   },
+   {
+    "local_id": "n5",
+    "stage": "bottleneck",
+    "stance": "active",
+    "title": "Defaults for AI use are being set without planning",
+    "description": "He says the defaults for what work goes to AI are being set now by AI companies designing for frictionless use, by employers and by people teaching AI literacy, with little planning. He suspects these defaults will be hard to reverse once habits form.",
+    "credence": "high",
+    "is_crux": false,
+    "bet_priority": null,
+    "note": "From 'Choosing to Stay Human' (May 26, 2026), which draws on studies of students and consultants who stopped thinking and let the AI do the work. In August 2026 he made a related point about agents: full automation is the easy option even when it is the wrong one.",
+    "citations": [
+     {
+      "label": "Choosing to Stay Human, May 26, 2026",
+      "url": "https://www.oneusefulthing.org/p/choosing-to-stay-human",
+      "quote": "A lot of this is happening without, ironically, any real planning or consideration."
+     },
+     {
+      "label": "Choosing to Stay Human, May 26, 2026",
+      "url": "https://www.oneusefulthing.org/p/choosing-to-stay-human",
+      "quote": "And I suspect it will be hard to reverse these defaults once a generation of workers and students has built habits around them."
+     },
+     {
+      "label": "Agency and Agents, Aug 31, 2026",
+      "url": "https://www.oneusefulthing.org/p/agency-and-agents",
+      "quote": "But an agent that does the work and never looks up is also, I suspect, becoming the default everywhere else, because full automation is the easy option even when it is the wrong one."
+     }
+    ],
+    "reuse_concept_id": null
+   },
+   {
+    "local_id": "n6",
+    "stage": "bottleneck",
+    "stance": "active",
+    "title": "A sole focus on future AI hides the choices we have now",
+    "description": "He says people worried about controlling future AI are not wrong, and that the risks are real. His worry is that a sole focus on future models, or on a single apocalypse, hides how capable AI already is and the many smaller choices people have over its use.",
+    "credence": "high",
+    "is_crux": false,
+    "bet_priority": null,
+    "note": "He does not dismiss these risks. On WBUR's On Point in July 2025 he called existential risk 'very real' and said 'I don't know who's right.' In August 2026 he wrote that the cybersecurity and control risks of AI are not hypothetical. His point is about where attention goes. He does not work on these risks himself.",
+    "citations": [
+     {
+      "label": "The Overhang, Sep 18, 2026",
+      "url": "https://www.oneusefulthing.org/p/the-overhang",
+      "quote": "I don't think the people worried about this are wrong, but I also think a sole focus on future AIs, as important as that is, ignores the fact that AI, right now, is already incredibly capable."
+     },
+     {
+      "label": "On Point, WBUR, Jul 25, 2025",
+      "url": "https://www.wbur.org/onpoint/2025/07/25/ethan-mollick-ai",
+      "quote": "I think that what ends up happening in a lot of AI discussions is a focus on existential risk, which I think is very real."
+     },
+     {
+      "label": "On Point, WBUR, Jul 25, 2025",
+      "url": "https://www.wbur.org/onpoint/2025/07/25/ethan-mollick-ai",
+      "quote": "And I do worry that people are not thinking enough about those smaller but very significant choices."
+     },
+     {
+      "label": "Agency and Agents, Aug 31, 2026",
+      "url": "https://www.oneusefulthing.org/p/agency-and-agents",
+      "quote": "These incidents show that the cybersecurity and control risks of AI are not hypothetical."
+     },
+     {
+      "label": "Catastrophe / Eucatastrophe, May 14, 2023",
+      "url": "https://www.oneusefulthing.org/p/catastrophe-eucatastrophe",
+      "quote": "But this focus on apocalyptic events also robs most of us of agency."
+     }
+    ],
+    "reuse_concept_id": null
+   },
+   {
+    "local_id": "n7",
+    "stage": "intervention",
+    "stance": "active",
+    "title": "People choose on purpose what to hand over to AI",
+    "description": "He argues that individuals should make a conscious choice about when to use AI, and use it in ways that enhance their own efforts. He names four human advantages to build on: deep knowledge, wide knowledge, taste and agency.",
+    "credence": "high",
+    "is_crux": false,
+    "bet_priority": null,
+    "note": "From 'Choosing to Stay Human' (May 2026) and 'The Overhang' (September 2026). The four advantages come from his book Co-Existence, as he describes it in his posts. He says he is fine with handing over many tasks. He objects to using AI by default or without thinking.",
+    "citations": [
+     {
+      "label": "Choosing to Stay Human, May 26, 2026",
+      "url": "https://www.oneusefulthing.org/p/choosing-to-stay-human",
+      "quote": "The point isn't to avoid AI but to be intentional about it by making a conscious choice about AI use, rather than reflexive dependence or reflexive avoidance."
+     },
+     {
+      "label": "The Overhang, Sep 18, 2026",
+      "url": "https://www.oneusefulthing.org/p/the-overhang",
+      "quote": "And it is equally important that we, as individuals, use AI in ways that enhance, rather than only replace, our own efforts."
+     },
+     {
+      "label": "The Overhang, Sep 18, 2026",
+      "url": "https://www.oneusefulthing.org/p/the-overhang",
+      "quote": "In my book, I outline four particular personal advantages that matter a lot if you want to use AI in unique and enhancing ways: deep knowledge, wide knowledge, taste, and agency."
+     }
+    ],
+    "reuse_concept_id": null
+   },
+   {
+    "local_id": "n8",
+    "stage": "intervention",
+    "stance": "active",
+    "title": "Organizations build ways of working that enhance people",
+    "description": "He argues that society should develop and share models of AI-human work that enhance, rather than only replace, human labor. For organizations this means experimenting now, and designing agents that reach out to people for approval, expertise and ideas.",
+    "credence": "high",
+    "is_crux": false,
+    "bet_priority": null,
+    "note": "He and Lilach Mollick call the agent design a Twilight Factory (August 2026). He says a company needs three things to make AI work, which he calls Leadership, Lab and Crowd (May 2025 and November 2026). On government, the clearest statement we found is from July 2025, when he said he favored fast responses by experts to problems as they emerge.",
+    "citations": [
+     {
+      "label": "The Overhang, Sep 18, 2026",
+      "url": "https://www.oneusefulthing.org/p/the-overhang",
+      "quote": "It is increasingly important that we, as a society, develop and share models of AI-human work that enhance, rather than only replace, human labor."
+     },
+     {
+      "label": "Agency and Agents, Aug 31, 2026",
+      "url": "https://www.oneusefulthing.org/p/agency-and-agents",
+      "quote": "Agents do most of the work, but they proactively reach out to humans in ways that make both better."
+     },
+     {
+      "label": "The Organizational AI Gap, Nov 30, 2026",
+      "url": "https://www.oneusefulthing.org/p/the-organizational-ai-gap",
+      "quote": "I have written in my new book about Leadership, Lab, and Crowd as the three things a company needs to make AI work, and skills are a good test of it."
+     },
+     {
+      "label": "On Point, WBUR, Jul 25, 2025",
+      "url": "https://www.wbur.org/onpoint/2025/07/25/ethan-mollick-ai",
+      "quote": "So I think the right thing in politics is probably a fast reaction to change, right?"
+     }
+    ],
+    "reuse_concept_id": null
+   },
+   {
+    "local_id": "n9",
+    "stage": "bet",
+    "stance": "active",
+    "title": "Research, teaching and public writing on working with AI",
+    "description": "He studies the effects of AI on work, entrepreneurship and education at Wharton and co-directs its Generative AI Labs, which build prototypes and run research. He writes the One Useful Thing newsletter and two books, Co-Intelligence and Co-Existence.",
+    "credence": null,
+    "is_crux": false,
+    "bet_priority": "primary",
+    "note": "From his Wharton faculty page and his own posts. Co-Existence came out on October 20, 2026. His research includes a field experiment with 758 consultants at Boston Consulting Group. He works closely with Lilach Mollick, a co-founder of the labs. He wrote in November 2026 that he takes no money from any of the AI labs.",
+    "citations": [
+     {
+      "label": "Wharton faculty page, read Dec 11, 2026",
+      "url": "https://mgmt.wharton.upenn.edu/profile/1344/",
+      "quote": "In addition to his research and teaching, Ethan is the Co-Director of the Generative AI Labs at Wharton, which build prototypes and conduct research to discover how AI can help humans thrive while mitigating risks."
+     },
+     {
+      "label": "30 Months on the Exponential, Oct 20, 2026",
+      "url": "https://www.oneusefulthing.org/p/30-months-on-the-exponential-in-charts",
+      "quote": "My second book on AI, Co-Existence, is out today (and you can get it here), 30 months after the release of Co-Intelligence in early 2024."
+     },
+     {
+      "label": "Fable 5.2 and Jagged AGI, Nov 9, 2026",
+      "url": "https://www.oneusefulthing.org/p/fable-52-and-jagged-agi",
+      "quote": "Given that Anthropic's IPO is likely to be happening soon, it is important to reiterate that I take no money from any of the AI labs, nor would I benefit financially from the IPO."
+     },
+     {
+      "label": "One Useful Thing, About, read Dec 11, 2026",
+      "url": "https://www.oneusefulthing.org/about",
+      "quote": null
+     }
+    ],
+    "reuse_concept_id": null
+   },
+   {
+    "local_id": "n10",
+    "stage": "outcome",
+    "stance": "active",
+    "title": "AI takes work off people and leaves them better work",
+    "description": "The outcome he describes is at the level of workplaces and classrooms. AI handles tedious, low-risk work, people keep the interesting decisions and keep building judgment, and companies use the gains to do more instead of only cutting costs.",
+    "credence": null,
+    "is_crux": false,
+    "bet_priority": null,
+    "note": "Assembled by us from several posts. He has not set out one target outcome in one place, and he does not describe an outcome for the world as a whole. He does not say this outcome is likely. In November 2026 he wrote that expanding work is harder than automating it, and that he suspects a lot of cost cutting will be regretted.",
+    "citations": [
+     {
+      "label": "The Organizational AI Gap, Nov 30, 2026",
+      "url": "https://www.oneusefulthing.org/p/the-organizational-ai-gap",
+      "quote": "Look across the four quadrants and, at their best, they are all trying to do the same thing: take work off people so there is more time for work that is more interesting, more effective, or that AI cannot do."
+     },
+     {
+      "label": "Agency and Agents, Aug 31, 2026",
+      "url": "https://www.oneusefulthing.org/p/agency-and-agents",
+      "quote": "Instead, we need to think about how to use AI to make work and life more interesting, and let the AI handle the tedious, low-risk stuff."
+     },
+     {
+      "label": "Co-Existence announcement, Jun 4, 2026",
+      "url": "https://www.oneusefulthing.org/p/co-existence-and-the-end-of-co-intelligence",
+      "quote": "Given the jagged frontier of AI ability, the complexities of AI adoption, and the limitations of AI, I believe there is still a lot of room for humans to not just use AI, but to use AI to thrive."
+     }
+    ],
+    "reuse_concept_id": null
+   },
+   {
+    "local_id": "r1",
+    "stage": "intervention",
+    "stance": "rejected",
+    "title": "Minimizing human involvement as the goal",
+    "description": "He does not think most organizations should aim to minimize human involvement in work done by AI agents. He accepts that fully automated work can make sense where results are easy to check, as in some software development.",
+    "credence": null,
+    "is_crux": false,
+    "bet_priority": null,
+    "note": "From 'Agency and Agents' (August 31, 2026). His reason is that much of what makes work valuable depends on people having some say over what happens, or discovering something unexpected along the way. He proposes the Twilight Factory as the alternative.",
+    "citations": [
+     {
+      "label": "Agency and Agents, Aug 31, 2026",
+      "url": "https://www.oneusefulthing.org/p/agency-and-agents",
+      "quote": "But I don't think minimizing human involvement is the right goal for most organizations."
+     },
+     {
+      "label": "Agency and Agents, Aug 31, 2026",
+      "url": "https://www.oneusefulthing.org/p/agency-and-agents",
+      "quote": "Too much of what makes work valuable depends on people having some say over what happens, or discovering something unexpected along the way."
+     }
+    ],
+    "reuse_concept_id": null
+   }
+  ],
+  "edges": [
+   {
+    "source": "n1",
+    "target": "n4",
+    "relation": "leads_to"
+   },
+   {
+    "source": "n1",
+    "target": "n5",
+    "relation": "leads_to"
+   },
+   {
+    "source": "n2",
+    "target": "n4",
+    "relation": "leads_to"
+   },
+   {
+    "source": "n2",
+    "target": "n6",
+    "relation": "leads_to"
+   },
+   {
+    "source": "n3",
+    "target": "n7",
+    "relation": "leads_to"
+   },
+   {
+    "source": "n3",
+    "target": "n8",
+    "relation": "leads_to"
+   },
+   {
+    "source": "n4",
+    "target": "n8",
+    "relation": "leads_to"
+   },
+   {
+    "source": "n5",
+    "target": "n7",
+    "relation": "leads_to"
+   },
+   {
+    "source": "n5",
+    "target": "n8",
+    "relation": "leads_to"
+   },
+   {
+    "source": "n6",
+    "target": "n7",
+    "relation": "leads_to"
+   },
+   {
+    "source": "n6",
+    "target": "n8",
+    "relation": "leads_to"
+   },
+   {
+    "source": "n7",
+    "target": "n9",
+    "relation": "leads_to"
+   },
+   {
+    "source": "n8",
+    "target": "n9",
+    "relation": "leads_to"
+   },
+   {
+    "source": "n9",
+    "target": "n10",
+    "relation": "leads_to"
+   }
+  ],
+  "update_criteria": [
+   {
+    "target_local_id": "n8",
+    "trigger": "IF AI agents turn out to organize their own work well, without people having to design how the agents are managed",
+    "timeframe": null,
+    "pivot_action": "THEN he drops his earlier view that people must organize agents the way a manager builds a company. He wrote in October 2026 that this had happened and that he got it wrong.",
+    "status": "triggered",
+    "evidence_urls": [
+     "https://www.oneusefulthing.org/p/the-dot-and-the-swarm"
+    ]
+   },
+   {
+    "target_local_id": "n7",
+    "trigger": "IF AI moves from chatbots that help a person to agents that outperform people in important areas of work",
+    "timeframe": null,
+    "pivot_action": "THEN he replaces the frame of his 2024 book, with humans at the center, with learning to work with AI that is sometimes better than you. He did this in June 2026.",
+    "status": "triggered",
+    "evidence_urls": [
+     "https://www.oneusefulthing.org/p/co-existence-and-the-end-of-co-intelligence"
+    ]
+   }
+  ],
+  "references": [
+   {
+    "title": "The Organizational AI Gap (November 30, 2026)",
+    "url": "https://www.oneusefulthing.org/p/the-organizational-ai-gap",
+    "note": "\"Expansion is a multiplayer problem.\""
+   },
+   {
+    "title": "Fable 5.2 and Jagged AGI (November 9, 2026)",
+    "url": "https://www.oneusefulthing.org/p/fable-52-and-jagged-agi",
+    "note": "His test of whether the newest models count as AGI. His answer is \"almost\" AGI."
+   },
+   {
+    "title": "The Dot and the Swarm (October 1, 2026)",
+    "url": "https://www.oneusefulthing.org/p/the-dot-and-the-swarm",
+    "note": "\"It turns out that organizing work is just one more thing AI can learn to do.\""
+   },
+   {
+    "title": "The Overhang (September 18, 2026)",
+    "url": "https://www.oneusefulthing.org/p/the-overhang",
+    "note": "\"But a slowdown does not undo what already exists.\""
+   },
+   {
+    "title": "Agency and Agents (August 31, 2026)",
+    "url": "https://www.oneusefulthing.org/p/agency-and-agents",
+    "note": "\"We need agents that know when to look up.\""
+   },
+   {
+    "title": "Co-Existence and the End of Co-Intelligence (June 4, 2026)",
+    "url": "https://www.oneusefulthing.org/p/co-existence-and-the-end-of-co-intelligence",
+    "note": "Why he wrote a second book. \"Humans were at the center, chatbots were your helpers.\""
+   },
+   {
+    "title": "Choosing to Stay Human (May 26, 2026)",
+    "url": "https://www.oneusefulthing.org/p/choosing-to-stay-human",
+    "note": "\"Balancing using AI with our own mental abilities is going to be a defining challenge of the coming years.\""
+   },
+   {
+    "title": "The Shape of the Thing (March 12, 2026)",
+    "url": "https://www.oneusefulthing.org/p/the-shape-of-the-thing",
+    "note": "\"But uncertainty is not the same as helplessness.\""
+   },
+   {
+    "title": "On Point, WBUR: interview with Ethan Mollick (July 25, 2025)",
+    "url": "https://www.wbur.org/onpoint/2025/07/25/ethan-mollick-ai",
+    "note": "Radio interview with a full transcript. His clearest spoken statement on existential risk and on government."
+   },
+   {
+    "title": "Wharton faculty page for Ethan Mollick",
+    "url": "https://mgmt.wharton.upenn.edu/profile/1344/",
+    "note": "His titles and research areas. Read December 11, 2026."
+   }
+  ]
+ },
+ {
   "handle": "far-ai",
   "display_name": "FAR.AI",
   "role_or_affiliation": "AI security research and adoption nonprofit, led by Adam Gleave (Co-founder & CEO) and Karl Berzins (Co-founder and President).",
