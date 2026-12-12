@@ -48,6 +48,10 @@ pub struct RevisionNode {
     pub citations: Vec<Citation>,
     /// An existing claim to reuse. Only honored when its title and stage match exactly.
     pub reuse_concept_id: Option<String>,
+    /// An existing shared topic this claim belongs under. The claim keeps its own title and
+    /// text; it is only grouped with the topic. Honored when the topic exists at the same stage.
+    #[serde(default)]
+    pub topic_concept_id: Option<String>,
 }
 
 #[derive(Debug, Clone, Deserialize)]
@@ -179,6 +183,9 @@ pub async fn apply_revision(repo: &dyn Repository, rev: &PageRevision) -> Result
             Some(id) => id,
             None => {
                 let id = format!("cpt_rev_{}", short_hash(&[&rev.handle, &n.local_id, &n.title, &n.description]));
+                let topic = n.topic_concept_id.as_ref().and_then(|tid| {
+                    live_concepts.iter().find(|c| &c.id == tid && c.stage == n.stage)
+                });
                 if !live_concepts.iter().any(|c| c.id == id) && !to_create.iter().any(|c| c.id == id) {
                     to_create.push(Concept {
                         schema_version: CURRENT_SCHEMA_VERSION,
@@ -186,8 +193,8 @@ pub async fn apply_revision(repo: &dyn Repository, rev: &PageRevision) -> Result
                         stage: n.stage,
                         title: n.title.clone(),
                         description: n.description.clone(),
-                        parent_concept_id: None,
-                        root_concept_id: id.clone(),
+                        parent_concept_id: topic.map(|c| c.id.clone()),
+                        root_concept_id: topic.map(|c| c.root_concept_id.clone()).unwrap_or_else(|| id.clone()),
                         tags: Vec::new(),
                         created_by_actor_id: None,
                         arweave_tx_id: None,
@@ -354,6 +361,41 @@ mod tests {
                 assert_eq!(c.description, spec.description);
             }
         }
+    }
+
+    #[tokio::test]
+    async fn a_topic_link_groups_the_claim_and_keeps_its_own_text() {
+        let repo = seeded().await;
+        let before = repo.list_concepts().await.unwrap();
+        let mut linked = 0;
+        for rev in load_revisions() {
+            apply_revision(&repo, &rev).await.unwrap();
+            let concepts = repo.list_concepts().await.unwrap();
+            let actor = repo.get_actor_by_handle(&rev.handle).await.unwrap().unwrap();
+            let primary = repo
+                .get_snapshot_by_id(actor.primary_snapshot_id.as_deref().unwrap())
+                .await
+                .unwrap()
+                .unwrap();
+            for (node, spec) in primary.nodes.iter().zip(rev.nodes.iter()) {
+                let Some(tid) = &spec.topic_concept_id else { continue };
+                let topic = before.iter().find(|c| &c.id == tid).unwrap_or_else(|| panic!("{} {}: no topic {tid}", rev.handle, spec.local_id));
+                assert_eq!(topic.stage, spec.stage, "{} {}", rev.handle, spec.local_id);
+                assert!(!matches!(spec.stage, Stage::Bet | Stage::Outcome), "{} {}", rev.handle, spec.local_id);
+                let c = concepts.iter().find(|c| c.id == node.concept_id).unwrap();
+                assert_eq!(c.root_concept_id, topic.root_concept_id);
+                assert_eq!(c.parent_concept_id.as_deref(), Some(tid.as_str()));
+                assert_eq!(c.title, spec.title);
+                assert_eq!(c.description, spec.description);
+                linked += 1;
+            }
+            let topics: Vec<_> = rev.nodes.iter().filter_map(|n| n.topic_concept_id.as_ref()).collect();
+            let mut unique = topics.clone();
+            unique.sort();
+            unique.dedup();
+            assert_eq!(topics.len(), unique.len(), "{} links two claims to one topic", rev.handle);
+        }
+        assert!(linked > 0);
     }
 
     #[tokio::test]
