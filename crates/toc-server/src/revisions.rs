@@ -106,8 +106,27 @@ fn initials(name: &str) -> String {
     }
 }
 
+/// Pages we drafted and later took down. A page its owner has claimed is never removed.
+pub const REMOVED_HANDLES: &[&str] = &["marius-hobbhahn"];
+
+pub async fn remove_page(repo: &dyn Repository, handle: &str) -> Result<bool> {
+    let Some(actor) = repo.get_actor_by_handle(handle).await? else { return Ok(false) };
+    if actor.authorship_status != AuthorshipStatus::CommunityDraft || actor.owner_user_id.is_some() {
+        return Ok(false);
+    }
+    repo.delete_actor(&actor.id).await?;
+    Ok(true)
+}
+
 /// Apply every revision that is not live yet. Never fails the caller: problems are logged per page.
 pub async fn apply_seed_revisions(repo: &dyn Repository) {
+    for handle in REMOVED_HANDLES {
+        match remove_page(repo, handle).await {
+            Ok(true) => info!(handle, "Removed page"),
+            Ok(false) => {}
+            Err(e) => warn!(handle, error = %e, "Page removal failed; left as it was"),
+        }
+    }
     let mut applied = 0;
     for rev in load_revisions() {
         match apply_revision(repo, &rev).await {
@@ -396,6 +415,30 @@ mod tests {
             assert_eq!(topics.len(), unique.len(), "{} links two claims to one topic", rev.handle);
         }
         assert!(linked > 0);
+    }
+
+    #[tokio::test]
+    async fn a_removed_page_goes_away_unless_claimed() {
+        for r in load_revisions() {
+            assert!(!REMOVED_HANDLES.contains(&r.handle.as_str()), "{} is both removed and revised", r.handle);
+        }
+        let repo = seeded().await;
+        let h = REMOVED_HANDLES[0];
+        let actor = repo.get_actor_by_handle(h).await.unwrap().unwrap();
+        let others = repo.list_actors().await.unwrap().len() - 1;
+        assert!(remove_page(&repo, h).await.unwrap());
+        assert!(repo.get_actor_by_handle(h).await.unwrap().is_none());
+        assert!(repo.list_snapshots_for_actor(&actor.id).await.unwrap().is_empty());
+        assert_eq!(repo.list_actors().await.unwrap().len(), others);
+        assert!(!remove_page(&repo, h).await.unwrap());
+
+        let repo = seeded().await;
+        let mut actor = repo.get_actor_by_handle(h).await.unwrap().unwrap();
+        actor.authorship_status = AuthorshipStatus::Claimed;
+        actor.owner_user_id = Some("usr_someone".into());
+        repo.upsert_actor(actor).await.unwrap();
+        assert!(!remove_page(&repo, h).await.unwrap());
+        assert!(repo.get_actor_by_handle(h).await.unwrap().is_some());
     }
 
     #[tokio::test]
