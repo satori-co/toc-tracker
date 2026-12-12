@@ -90,6 +90,8 @@ pub trait Repository: Send + Sync {
     async fn get_actor_by_handle(&self, handle: &str) -> Result<Option<Actor>>;
     async fn get_actor_by_id(&self, id: &str) -> Result<Option<Actor>>;
     async fn upsert_actor(&self, actor: Actor) -> Result<Actor>;
+    /// Remove a page and every version of it. Claims it used stay in place.
+    async fn delete_actor(&self, actor_id: &str) -> Result<()>;
 
     async fn list_concepts(&self) -> Result<Vec<Concept>>;
     async fn create_concept(&self, concept: Concept) -> Result<Concept>;
@@ -211,6 +213,14 @@ impl Repository for MemoryRepo {
         let mut st = self.state.write().unwrap();
         st.actors.insert(actor.id.clone(), actor.clone());
         Ok(actor)
+    }
+
+    async fn delete_actor(&self, actor_id: &str) -> Result<()> {
+        let mut st = self.state.write().unwrap();
+        st.actors.remove(actor_id);
+        st.snapshots.retain(|_, s| s.actor_id != actor_id);
+        st.claim_links.retain(|l| l.actor_id != actor_id);
+        Ok(())
     }
 
     async fn list_concepts(&self) -> Result<Vec<Concept>> {
@@ -875,6 +885,20 @@ impl Repository for PostgresRepo {
             .fetch_optional(&self.pool)
             .await?;
         row.as_ref().map(Self::row_to_actor).transpose()
+    }
+
+    async fn delete_actor(&self, actor_id: &str) -> Result<()> {
+        let mut tx = self.pool.begin().await?;
+        sqlx::query("DELETE FROM claim_links WHERE actor_id = $1").bind(actor_id).execute(&mut *tx).await?;
+        sqlx::query("DELETE FROM arweave_outbox WHERE actor_id = $1 AND status <> 'published'")
+            .bind(actor_id)
+            .execute(&mut *tx)
+            .await?;
+        sqlx::query("UPDATE actors SET primary_snapshot_id = NULL WHERE id = $1").bind(actor_id).execute(&mut *tx).await?;
+        // Snapshots and their index rows go with the page (ON DELETE CASCADE).
+        sqlx::query("DELETE FROM actors WHERE id = $1").bind(actor_id).execute(&mut *tx).await?;
+        tx.commit().await?;
+        Ok(())
     }
 
     async fn upsert_actor(&self, actor: Actor) -> Result<Actor> {
