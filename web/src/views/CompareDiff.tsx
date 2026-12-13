@@ -71,7 +71,8 @@ export function CompareDiff() {
   return (
     <main className="mx-auto max-w-[1440px] px-4 py-6 sm:px-6">
       <p className="mb-3 text-xs text-[var(--ink-secondary)]">
-        Pick two pages to see where their reasoning matches and where it parts.{' '}
+        Pick two pages to see where their reasoning matches and where it parts. Pages are written in each
+        author&apos;s own words, so many pairs share only a point or two for now.{' '}
         <Link to="/cruxes" className="font-semibold text-[var(--ink-primary)] underline">
           Or browse by topic
         </Link>

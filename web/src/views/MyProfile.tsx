@@ -153,6 +153,15 @@ export function MyProfile({ user, ownedActors, onOpenAuth, onSaved }: MyProfileP
           <p className="mt-1 text-xs text-[var(--ink-secondary)]">
             Add your stance, reading links, and a written position. You can build a flowchart in Studio anytime.
           </p>
+          {!activeHandle && (
+            <p className="mt-2 text-xs text-[var(--ink-secondary)]">
+              Short on time?{' '}
+              <Link to="/studio" className="font-semibold text-[var(--ink-primary)] underline">
+                Start with your theory of change
+              </Link>{' '}
+              and fill this in later.
+            </p>
+          )}
         </div>
         {activeHandle && (
           <div className="flex items-center gap-2">

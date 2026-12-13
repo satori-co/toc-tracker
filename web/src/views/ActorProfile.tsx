@@ -630,8 +630,9 @@ export function ActorProfile({ user, isAdmin = false, onOpenAuth }: ActorProfile
           </div>
         </div>
 
-        {/* Multi-Lens Sub-Navigation Tabs */}
-        <div className="mt-5 flex gap-5 overflow-x-auto border-t border-[var(--border-hairline)]">
+        {!snapshot && <div className="h-5" />}
+        {/* Multi-Lens Sub-Navigation Tabs (only once there is a map to look at) */}
+        <div className={`mt-5 gap-5 overflow-x-auto border-t border-[var(--border-hairline)] ${snapshot ? 'flex' : 'hidden'}`}>
           {(
             [
               ['flowchart', 'Flowchart'],
@@ -656,7 +657,6 @@ export function ActorProfile({ user, isAdmin = false, onOpenAuth }: ActorProfile
         </div>
       </section>
 
-      {!snapshot && <ProfileExtras actor={actor} split={essaySplit} />}
 
       {!snapshot ? (
         <div className="mx-auto mt-5 max-w-4xl space-y-5">
@@ -1186,8 +1186,8 @@ export function ActorProfile({ user, isAdmin = false, onOpenAuth }: ActorProfile
         </div>
       )}
 
-      {/* With a flowchart, the theory of change comes first and the person comes after it. */}
-      {snapshot && <ProfileExtras actor={actor} split={essaySplit} />}
+      {/* The theory of change comes first; the person comes after it. */}
+      <ProfileExtras actor={actor} split={essaySplit} isOwner={Boolean(isOwner)} />
 
       {/* Edit Profile Modal (Owner Only) */}
       {profileModalOpen && (

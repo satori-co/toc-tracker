@@ -97,36 +97,92 @@ export function ExploreHome() {
         </div>
       </section>
 
-      {/* One featured map above the fold */}
-      {featured?.primary_snapshot && (
-        <section className="mt-8">
-          <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
-            <div className="flex flex-wrap items-baseline gap-2">
-              <span className="text-xs font-semibold text-[var(--ink-muted)]">Featured map:</span>
-              <Link to={`/a/${featured.actor.handle}`} className="text-sm font-bold text-[var(--ink-primary)] hover:underline">
-                {featured.actor.display_name}
-              </Link>
-              <span className="text-xs text-[var(--ink-secondary)]">{featured.actor.role_or_affiliation}</span>
-            </div>
-            <Link to={`/a/${featured.actor.handle}`} className="text-xs font-semibold text-[var(--ink-primary)] hover:underline">
-              Read the full map →
-            </Link>
-          </div>
-          <SwimlaneCanvas
-            mode="single"
-            nodes={featured.primary_snapshot.nodes}
-            edges={featured.primary_snapshot.edges}
-            updateCriteria={featured.primary_snapshot.update_criteria}
-            concepts={featured.concepts}
-            selectedLocalId={null}
-            onSelectNode={() => navigate(`/a/${featured.actor.handle}`)}
-            defaultHeight={520}
-          />
-        </section>
+      {/* Jump links, so the list below the map is easy to find */}
+      {!loading && (
+        <nav className="mt-5 flex flex-wrap items-center gap-2 text-xs">
+          {HOME_SECTIONS.map((sec) => (
+            <button
+              key={sec.key}
+              type="button"
+              onClick={() => {
+                setQuery('');
+                setSection(sec.key);
+                document.getElementById('people')?.scrollIntoView({ behavior: 'smooth' });
+              }}
+              className="rounded-full border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-3 py-1.5 font-semibold text-[var(--ink-primary)] transition hover:border-[var(--ink-primary)]"
+            >
+              {sec.label}{' '}
+              <span className="font-normal text-[var(--ink-muted)]">
+                {actors.filter((a) => sectionOf(a) === sec.key).length}
+              </span>
+            </button>
+          ))}
+          <Link
+            to="/calls"
+            className="rounded-full border border-[var(--semantic-agree-border)] bg-[var(--semantic-agree-bg)] px-3 py-1.5 font-semibold text-[var(--semantic-agree-text)] transition hover:opacity-90"
+          >
+            Funder calls
+          </Link>
+        </nav>
       )}
 
+      {/* One featured map above the fold */}
+      {featured?.primary_snapshot &&
+        (() => {
+          const pal = actorPalette(featured.actor.handle);
+          return (
+            <section
+              className="mt-6 overflow-hidden rounded-2xl border"
+              style={{ borderColor: pal.border, backgroundColor: pal.bg }}
+            >
+              <div className="h-1.5" style={{ backgroundColor: pal.accent }} />
+              <div className="flex flex-wrap items-center justify-between gap-4 px-5 py-4">
+                <Link to={`/a/${featured.actor.handle}`} className="flex items-center gap-3.5">
+                  <div
+                    className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border bg-white font-mono-meta text-sm font-bold"
+                    style={{ color: pal.text, borderColor: pal.border }}
+                  >
+                    {featured.actor.avatar_initials}
+                  </div>
+                  <div>
+                    <div className="text-xs font-semibold" style={{ color: pal.text }}>
+                      Featured theory of change
+                    </div>
+                    <div className="font-editorial text-2xl font-semibold leading-tight text-[var(--ink-primary)]">
+                      {featured.actor.display_name}
+                    </div>
+                    <div className="mt-0.5 max-w-3xl text-sm text-[var(--ink-secondary)]">
+                      {featured.actor.one_line_stance || featured.actor.role_or_affiliation}
+                    </div>
+                  </div>
+                </Link>
+                <Link
+                  to={`/a/${featured.actor.handle}`}
+                  className="inline-flex shrink-0 items-center gap-2 rounded-xl px-4 py-2.5 text-sm font-semibold text-white transition hover:opacity-90"
+                  style={{ backgroundColor: pal.accent }}
+                >
+                  Read the full map
+                  <ArrowRight className="h-4 w-4" />
+                </Link>
+              </div>
+              <div className="border-t bg-[var(--bg-canvas)]" style={{ borderColor: pal.border }}>
+                <SwimlaneCanvas
+                  mode="single"
+                  nodes={featured.primary_snapshot.nodes}
+                  edges={featured.primary_snapshot.edges}
+                  updateCriteria={featured.primary_snapshot.update_criteria}
+                  concepts={featured.concepts}
+                  selectedLocalId={null}
+                  onSelectNode={() => navigate(`/a/${featured.actor.handle}`)}
+                  defaultHeight={400}
+                />
+              </div>
+            </section>
+          );
+        })()}
+
       {/* People & Organizations (Elevated with distinct personal color accents) */}
-      <section className="mt-12">
+      <section id="people" className="mt-10 scroll-mt-20">
         <div className="mb-4 flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
           <h2 className="text-lg font-bold tracking-tight text-[var(--ink-primary)]">
             People & Organizations
@@ -189,8 +245,8 @@ export function ExploreHome() {
           {!query.trim() && section === 'community' && (
             <>
               {' '}
-              <Link to="/profile" className="font-semibold underline">
-                Write yours
+              <Link to="/studio" className="font-semibold underline">
+                Add your theory of change
               </Link>
               {' or '}
               <Link to="/calls" className="font-semibold underline">

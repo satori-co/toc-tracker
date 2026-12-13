@@ -7,6 +7,7 @@ import { SimpleMarkdown } from './SimpleMarkdown';
 interface ProfileExtrasProps {
   actor: Actor;
   split: SplitEssay;
+  isOwner?: boolean;
 }
 
 /**
@@ -14,7 +15,7 @@ interface ProfileExtrasProps {
  * have built, what they would lead, and who vouches for them. The text comes from the person's own
  * written position, under headings with these names.
  */
-export function ProfileExtras({ actor, split }: ProfileExtrasProps) {
+export function ProfileExtras({ actor, split, isOwner }: ProfileExtrasProps) {
   const calls = callsForTags(actor.tags);
   // Names of other people appear only on pages the person wrote or reviewed themselves.
   const ownPage = actor.authorship_status !== 'community_draft';
@@ -23,10 +24,25 @@ export function ProfileExtras({ actor, split }: ProfileExtrasProps) {
     if (s.key === 'lead') return Boolean(split.sections.lead) || calls.length > 0;
     return Boolean(split.sections[s.key]?.body);
   });
-  if (shown.length === 0) return null;
+  if (shown.length === 0) {
+    if (!isOwner) return null;
+    return (
+      <section className="mx-auto mt-5 max-w-4xl rounded-2xl border border-dashed border-[var(--border-strong)] bg-[var(--bg-surface)] p-6 text-sm text-[var(--ink-secondary)]">
+        Optional: tell readers who you are. Add your story, what you have built and what you would lead from{' '}
+        <Link to="/profile" className="font-semibold text-[var(--ink-primary)] underline">
+          Edit profile
+        </Link>
+        , or{' '}
+        <Link to="/calls" className="font-semibold text-[var(--ink-primary)] underline">
+          raise your hand for a funder call
+        </Link>
+        .
+      </section>
+    );
+  }
 
   return (
-    <section className="mx-auto mt-5 grid max-w-4xl gap-4">
+    <section className="mx-auto mt-5 grid max-w-4xl gap-4 pb-10">
       {shown.map((s) => {
         const sec = split.sections[s.key];
         return (
@@ -53,6 +69,14 @@ export function ProfileExtras({ actor, split }: ProfileExtrasProps) {
                   </Link>
                 ))}
               </div>
+            )}
+
+            {s.key === 'lead' && isOwner && (
+              <p className="mt-3 text-xs text-[var(--ink-secondary)]">
+                <Link to="/calls" className="font-semibold text-[var(--ink-primary)] underline">
+                  {calls.length > 0 ? 'Raise or withdraw a hand for a funder call' : 'Raise your hand for a funder call'}
+                </Link>
+              </p>
             )}
 
             {sec?.body && (

@@ -63,6 +63,8 @@ export function CallPage({ user, ownedActors, onOpenAuth }: CallPageProps) {
   const myHandle = ownedActors[0]?.handle;
   const mine = myHandle ? actors.find((a) => a.handle === myHandle) : undefined;
   const raised = mine ? hasRaisedHand(mine.tags, call) : false;
+  // A raised hand points at a theory of change, so the person needs a published map first.
+  const hasMap = Boolean(mine?.primary_snapshot_id);
   const pageUrl = `${window.location.origin}/call/${call.slug}`;
 
   async function toggleHand() {
@@ -128,12 +130,12 @@ export function CallPage({ user, ownedActors, onOpenAuth }: CallPageProps) {
         )}
 
         <div className="mt-6 flex flex-wrap items-center gap-2.5">
-          {user && !myHandle ? (
+          {user && !(myHandle && (hasMap || raised)) ? (
             <Link
-              to="/profile"
+              to={myHandle ? `/studio?edit=${encodeURIComponent(myHandle)}` : '/studio'}
               className="inline-flex items-center gap-2 rounded-xl bg-[var(--ink-primary)] px-4 py-2.5 text-sm font-semibold text-white transition hover:opacity-90"
             >
-              <Hand className="h-4 w-4" /> Write your page, then raise your hand
+              <Hand className="h-4 w-4" /> Add your theory of change, then raise your hand
             </Link>
           ) : (
             <button
