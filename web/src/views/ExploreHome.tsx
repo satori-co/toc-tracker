@@ -14,6 +14,21 @@ import { CompareInspectorDrawer } from '../components/CompareInspectorDrawer';
 
 import { authorshipLabel, draftNotice } from '../lib/authorship';
 
+// The home list is split three ways. Organizations and experts are mostly pages the community wrote
+// from public sources; the community tab is people who wrote their own page.
+type HomeSection = 'organizations' | 'experts' | 'community';
+
+function sectionOf(a: ActorCard): HomeSection {
+  if (a.kind === 'organization') return 'organizations';
+  return a.authorship_status === 'self_authored' ? 'community' : 'experts';
+}
+
+const HOME_SECTIONS: { key: HomeSection; label: string; blurb: string }[] = [
+  { key: 'organizations', label: 'Organizations', blurb: 'How the field\u2019s organizations say their work leads to a good outcome.' },
+  { key: 'experts', label: 'Experts', blurb: 'Well-known researchers and writers, mapped from their public writing.' },
+  { key: 'community', label: 'Community', blurb: 'People who wrote their own page: how they think, what they have built, and what they would lead.' },
+];
+
 export function ExploreHome() {
   const navigate = useNavigate();
   const [actors, setActors] = useState<ActorCard[]>([]);
@@ -21,7 +36,7 @@ export function ExploreHome() {
   const [featuredDiff, setFeaturedDiff] = useState<CompareResponse | null>(null);
   const [selectedClusterId, setSelectedClusterId] = useState<string | null>(null);
   const [query, setQuery] = useState('');
-  const [kindFilter, setKindFilter] = useState<string>('');
+  const [section, setSection] = useState<HomeSection>('organizations');
   const [statusFilter, setStatusFilter] = useState<string>('');
   const [comparePick, setComparePick] = useState<string[]>([]);
   const [loading, setLoading] = useState(true);
@@ -41,7 +56,7 @@ export function ExploreHome() {
   }, []);
 
   const filteredActors = actors.filter((a) => {
-    if (kindFilter && a.kind !== kindFilter) return false;
+    if (!query.trim() && sectionOf(a) !== section) return false;
     if (statusFilter && a.authorship_status !== statusFilter) return false;
     if (query.trim()) {
       const ql = query.toLowerCase();
@@ -179,15 +194,6 @@ export function ExploreHome() {
               />
             </div>
             <select
-              value={kindFilter}
-              onChange={(e) => setKindFilter(e.target.value)}
-              className="rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-2.5 py-1.5 text-xs text-[var(--ink-secondary)]"
-            >
-              <option value="">All Types</option>
-              <option value="individual">Individuals</option>
-              <option value="organization">Organizations</option>
-            </select>
-            <select
               value={statusFilter}
               onChange={(e) => setStatusFilter(e.target.value)}
               className="rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-2.5 py-1.5 text-xs text-[var(--ink-secondary)]"
@@ -199,6 +205,51 @@ export function ExploreHome() {
             </select>
           </div>
         </div>
+
+        <div className="mb-4 border-b border-[var(--border-hairline)]">
+          <div className="flex gap-5 overflow-x-auto">
+            {HOME_SECTIONS.map((s) => {
+              const n = actors.filter((a) => sectionOf(a) === s.key).length;
+              const on = !query.trim() && section === s.key;
+              return (
+                <button
+                  key={s.key}
+                  type="button"
+                  onClick={() => {
+                    setQuery('');
+                    setSection(s.key);
+                  }}
+                  className={`relative whitespace-nowrap py-3 text-sm font-semibold transition ${
+                    on
+                      ? 'text-[var(--ink-primary)] after:absolute after:inset-x-0 after:bottom-0 after:h-[2px] after:bg-[var(--ink-primary)]'
+                      : 'text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]'
+                  }`}
+                >
+                  {s.label}
+                  {!loading && <span className="ml-1.5 font-normal text-[var(--ink-muted)]">{n}</span>}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+        <p className="mb-4 text-xs text-[var(--ink-secondary)]">
+          {query.trim()
+            ? 'Search results across every page.'
+            : HOME_SECTIONS.find((s) => s.key === section)?.blurb}
+          {!query.trim() && section === 'community' && (
+            <>
+              {' '}
+              <Link to="/profile" className="font-semibold underline">
+                Write yours
+              </Link>
+              {' or '}
+              <Link to="/calls" className="font-semibold underline">
+                see what funders are asking for
+              </Link>
+              .
+            </>
+          )}
+        </p>
 
         {loading ? (
           <div className="rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-8 text-center text-xs text-[var(--ink-muted)]">

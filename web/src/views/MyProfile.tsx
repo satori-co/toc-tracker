@@ -4,6 +4,7 @@ import { ArrowRight, BookOpen, Check, ExternalLink, Plus, Trash2 } from 'lucide-
 import { api } from '../api/client';
 import type { OwnedActorLink, PublicUser, ReferenceLink } from '../types';
 import { SimpleMarkdown } from '../components/SimpleMarkdown';
+import { FOUNDER_TEMPLATE } from '../lib/calls';
 
 interface MyProfileProps {
   user: PublicUser | null;
@@ -303,7 +304,19 @@ export function MyProfile({ user, ownedActors, onOpenAuth, onSaved }: MyProfileP
                   Written Position (Markdown)
                 </h2>
                 <p className="mt-0.5 text-xs text-[var(--ink-muted)]">
-                  Write out your reasoning, caveats, or anything that doesn&apos;t fit in a flowchart.
+                  Write out your reasoning, caveats, or anything that doesn&apos;t fit in a flowchart. Sections
+                  headed &ldquo;My story&rdquo;, &ldquo;What I&apos;ve built&rdquo;, &ldquo;What I&apos;d lead&rdquo; and
+                  &ldquo;Who vouches for me&rdquo; show as their own cards on your page.{' '}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setPreviewEssay(false);
+                      setEssay((prev) => (prev.trim() ? `${prev.trim()}\n\n${FOUNDER_TEMPLATE}` : FOUNDER_TEMPLATE));
+                    }}
+                    className="font-semibold text-[var(--ink-primary)] underline"
+                  >
+                    Add these sections
+                  </button>
                 </p>
               </div>
               <div className="inline-flex rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-subtle)] p-0.5 text-[11px] font-semibold">
