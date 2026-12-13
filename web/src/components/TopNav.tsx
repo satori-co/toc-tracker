@@ -36,7 +36,7 @@ export function TopNav({ user, ownedActors, onOpenAuth, onLogout }: TopNavProps)
   }, [menuOpen]);
 
   const navItems = [
-    { to: '/', label: 'Theories of Change', active: pathname === '/' || pathname.startsWith('/a/') },
+    { to: '/', label: 'Explore', active: pathname === '/' },
     { to: '/calls', label: 'Funder Calls', active: pathname.startsWith('/call') },
     {
       to: '/compare',

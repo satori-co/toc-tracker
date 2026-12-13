@@ -630,9 +630,8 @@ export function ActorProfile({ user, isAdmin = false, onOpenAuth }: ActorProfile
           </div>
         </div>
 
-        {!snapshot && <div className="h-5" />}
-        {/* Multi-Lens Sub-Navigation Tabs (only once there is a map to look at) */}
-        <div className={`mt-5 gap-5 overflow-x-auto border-t border-[var(--border-hairline)] ${snapshot ? 'flex' : 'hidden'}`}>
+        {/* Multi-Lens Sub-Navigation Tabs */}
+        <div className="mt-5 flex gap-5 overflow-x-auto border-t border-[var(--border-hairline)]">
           {(
             [
               ['flowchart', 'Flowchart'],
