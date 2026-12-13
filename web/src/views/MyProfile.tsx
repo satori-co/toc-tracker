@@ -4,6 +4,7 @@ import { ArrowRight, BookOpen, Check, ExternalLink, Plus, Trash2 } from 'lucide-
 import { api } from '../api/client';
 import type { OwnedActorLink, PublicUser, ReferenceLink } from '../types';
 import { SimpleMarkdown } from '../components/SimpleMarkdown';
+import { FOUNDER_TEMPLATE } from '../lib/calls';
 
 interface MyProfileProps {
   user: PublicUser | null;
@@ -74,7 +75,7 @@ export function MyProfile({ user, ownedActors, onOpenAuth, onSaved }: MyProfileP
             Create your Theory of Change Profile
           </h1>
           <p className="mt-2 text-sm text-[var(--ink-secondary)]">
-            Sign in with X to add your affiliation, stance, reading links, written position, and flowchart.
+            Sign in with X to add your affiliation, stance, reading links, written position, and theory of change.
           </p>
           <button
             type="button"
@@ -133,7 +134,7 @@ export function MyProfile({ user, ownedActors, onOpenAuth, onSaved }: MyProfileP
         });
         setActiveHandle(created.handle);
         onSaved();
-        setSavedNotice('Profile created. You can view it live or build a flowchart next.');
+        setSavedNotice('Profile created. You can view it live or build your theory of change next.');
       }
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Failed to save profile');
@@ -150,8 +151,17 @@ export function MyProfile({ user, ownedActors, onOpenAuth, onSaved }: MyProfileP
             {activeHandle ? 'Edit Your Profile' : 'Create Your Profile'}
           </h1>
           <p className="mt-1 text-xs text-[var(--ink-secondary)]">
-            Add your stance, reading links, and a written position. You can build a flowchart in Studio anytime.
+            Add your stance, reading links, and a written position. You can build your theory of change in Studio anytime.
           </p>
+          {!activeHandle && (
+            <p className="mt-2 text-xs text-[var(--ink-secondary)]">
+              Short on time?{' '}
+              <Link to="/studio" className="font-semibold text-[var(--ink-primary)] underline">
+                Start with your theory of change
+              </Link>{' '}
+              and fill this in later.
+            </p>
+          )}
         </div>
         {activeHandle && (
           <div className="flex items-center gap-2">
@@ -166,7 +176,7 @@ export function MyProfile({ user, ownedActors, onOpenAuth, onSaved }: MyProfileP
               to={`/studio?edit=${encodeURIComponent(activeHandle)}`}
               className="inline-flex items-center gap-1 rounded-lg bg-[var(--ink-primary)] px-3 py-1.5 text-xs font-semibold text-white hover:opacity-90"
             >
-              Edit Flowchart
+              Edit Theory of Change
               <ArrowRight className="h-3 w-3" />
             </Link>
           </div>
@@ -303,7 +313,19 @@ export function MyProfile({ user, ownedActors, onOpenAuth, onSaved }: MyProfileP
                   Written Position (Markdown)
                 </h2>
                 <p className="mt-0.5 text-xs text-[var(--ink-muted)]">
-                  Write out your reasoning, caveats, or anything that doesn&apos;t fit in a flowchart.
+                  Write out your reasoning, caveats, or anything that doesn&apos;t fit in the map. Sections
+                  headed &ldquo;My story&rdquo;, &ldquo;What I&apos;ve built&rdquo;, &ldquo;What I&apos;d lead&rdquo; and
+                  &ldquo;Who vouches for me&rdquo; show as their own cards on your page.{' '}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setPreviewEssay(false);
+                      setEssay((prev) => (prev.trim() ? `${prev.trim()}\n\n${FOUNDER_TEMPLATE}` : FOUNDER_TEMPLATE));
+                    }}
+                    className="font-semibold text-[var(--ink-primary)] underline"
+                  >
+                    Add these sections
+                  </button>
                 </p>
               </div>
               <div className="inline-flex rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-subtle)] p-0.5 text-[11px] font-semibold">

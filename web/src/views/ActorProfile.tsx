@@ -17,7 +17,9 @@ import {
   X,
 } from 'lucide-react';
 import { api, type ClaimLinkStatus } from '../api/client';
-import { groupNames, groupSlug } from '../lib/groups';
+import { groupSlug } from '../lib/groups';
+import { plainGroupNames, splitFounderSections } from '../lib/calls';
+import { ProfileExtras } from '../components/ProfileExtras';
 import { authorshipLabel, draftNotice, ownerNoun } from '../lib/authorship';
 import {
   STAGES,
@@ -342,6 +344,9 @@ export function ActorProfile({ user, isAdmin = false, onOpenAuth }: ActorProfile
   const isUnclaimed = actor.authorship_status === 'community_draft';
   const isOwner = Boolean(user && (actor.owner_user_id === user.id || isAdmin));
   const essayContent = snapshot?.essay_markdown || actor.essay_markdown || '';
+  // Story, work, what they would lead and vouches are shown as their own cards; the rest is the essay.
+  const essaySplit = splitFounderSections(essayContent);
+  const essayBody = essaySplit.rest;
   const refLinks = actor.references ?? [];
 
   // Who can claim: the server only accepts a sign-in whose X (or GitHub) handle matches the
@@ -453,10 +458,10 @@ export function ActorProfile({ user, isAdmin = false, onOpenAuth }: ActorProfile
                 )}
               </div>
               <p className="mt-0.5 text-xs text-[var(--ink-secondary)]">{actor.role_or_affiliation}</p>
-              {groupNames(actor.tags).length > 0 && (
+              {plainGroupNames(actor.tags).length > 0 && (
                 <p className="mt-1 text-xs text-[var(--ink-secondary)]">
                   Group:{' '}
-                  {groupNames(actor.tags).map((g, i) => (
+                  {plainGroupNames(actor.tags).map((g, i) => (
                     <span key={g}>
                       {i > 0 ? ', ' : ''}
                       <Link to={`/group/${groupSlug(g)}`} className="font-semibold underline">
@@ -629,7 +634,7 @@ export function ActorProfile({ user, isAdmin = false, onOpenAuth }: ActorProfile
         <div className="mt-5 flex gap-5 overflow-x-auto border-t border-[var(--border-hairline)]">
           {(
             [
-              ['flowchart', 'Flowchart'],
+              ['flowchart', 'Theory of Change'],
               ['brief', essayContent ? 'Written & Outline' : 'Outline & Notes'],
               ['influences', `Influences & Sources (${refLinks.length})`],
               ['criteria', `Update Criteria (${snapshot?.update_criteria.length ?? 0})`],
@@ -651,9 +656,10 @@ export function ActorProfile({ user, isAdmin = false, onOpenAuth }: ActorProfile
         </div>
       </section>
 
+
       {!snapshot ? (
         <div className="mx-auto mt-5 max-w-4xl space-y-5">
-          {essayContent && (
+          {essayBody && (
             <div className="rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-6 sm:p-8">
               <div className="font-mono-meta text-[10px] font-bold uppercase tracking-wider text-[var(--ink-muted)]">
                 Written Position
@@ -662,7 +668,7 @@ export function ActorProfile({ user, isAdmin = false, onOpenAuth }: ActorProfile
                 In Their Own Words
               </h2>
               <div className="mt-4">
-                <SimpleMarkdown content={essayContent} />
+                <SimpleMarkdown content={essayBody} />
               </div>
             </div>
           )}
@@ -696,14 +702,14 @@ export function ActorProfile({ user, isAdmin = false, onOpenAuth }: ActorProfile
           )}
 
           <div className="rounded-2xl border border-dashed border-[var(--border-strong)] bg-[var(--bg-surface)] p-6 text-center">
-            <p className="text-sm font-semibold text-[var(--ink-primary)]">No flowchart yet.</p>
+            <p className="text-sm font-semibold text-[var(--ink-primary)]">No theory of change yet.</p>
             {isOwner && (
               <Link
                 to={`/studio?edit=${encodeURIComponent(actor.handle)}`}
                 className="mt-3 inline-flex items-center gap-1.5 rounded-lg bg-[var(--ink-primary)] px-4 py-2 text-xs font-semibold text-white hover:opacity-90"
               >
                 <Pencil className="h-3.5 w-3.5" />
-                Build Flowchart
+                Build your theory of change
               </Link>
             )}
           </div>
@@ -776,7 +782,7 @@ export function ActorProfile({ user, isAdmin = false, onOpenAuth }: ActorProfile
           {/* LENS 2: WRITTEN ESSAY (MARKDOWN) + LINEAR BRIEF OUTLINE */}
           {tab === 'brief' && (
             <div className="mx-auto max-w-4xl space-y-6">
-              {(essayContent || isOwner) && (
+              {(essayBody || isOwner) && (
                 <div className="rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-6 sm:p-8">
                   <div className="flex items-center justify-between gap-3 border-b border-[var(--border-hairline)] pb-3">
                     <div>
@@ -828,13 +834,13 @@ export function ActorProfile({ user, isAdmin = false, onOpenAuth }: ActorProfile
                         </button>
                       </div>
                     </div>
-                  ) : essayContent ? (
+                  ) : essayBody ? (
                     <div className="mt-4">
-                      <SimpleMarkdown content={essayContent} />
+                      <SimpleMarkdown content={essayBody} />
                     </div>
                   ) : (
                     <p className="mt-3 text-xs text-[var(--ink-muted)]">
-                      Nothing written here yet. Add notes, caveats, or a full write-up to go with the flowchart.
+                      Nothing written here yet. Add notes, caveats, or a full write-up to go with the theory of change.
                     </p>
                   )}
                 </div>
@@ -1178,6 +1184,9 @@ export function ActorProfile({ user, isAdmin = false, onOpenAuth }: ActorProfile
           )}
         </div>
       )}
+
+      {/* The theory of change comes first; the person comes after it. */}
+      <ProfileExtras actor={actor} split={essaySplit} isOwner={Boolean(isOwner)} />
 
       {/* Edit Profile Modal (Owner Only) */}
       {profileModalOpen && (

@@ -9,6 +9,8 @@ import { ExploreHome } from './views/ExploreHome';
 import { ActorProfile } from './views/ActorProfile';
 import { CompareDiff } from './views/CompareDiff';
 import { GroupPage } from './views/GroupPage';
+import { CallsIndex } from './views/CallsIndex';
+import { CallPage } from './views/CallPage';
 import { ConceptExplorer } from './views/ConceptExplorer';
 import { CruxesDirectory } from './views/CruxesDirectory';
 import { MyProfile } from './views/MyProfile';
@@ -71,6 +73,11 @@ export function App() {
               }
             />
             <Route path="/group/:slug" element={<GroupPage />} />
+            <Route path="/calls" element={<CallsIndex />} />
+            <Route
+              path="/call/:slug"
+              element={<CallPage user={user} ownedActors={ownedActors} onOpenAuth={() => setAuthOpen(true)} />}
+            />
             <Route path="/compare" element={<CompareDiff />} />
             <Route path="/cruxes" element={<CruxesDirectory />} />
             <Route path="/concept/:rootId" element={<ConceptExplorer />} />
