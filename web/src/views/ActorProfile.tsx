@@ -1403,7 +1403,7 @@ export function ActorProfile({ user, isAdmin = false, onOpenAuth }: ActorProfile
                 ) : claimLinkStatus === 'usable' ? (
                   <>
                     <p>
-                      You opened a private link to claim this page. You can sign in any way you like: Google, X, GitHub
+                      You opened a private link to claim this page. You can sign in any way you like: X, GitHub
                       or email. Once you claim it, your edits publish under your name.
                     </p>
                     {claimLinkMessage && (

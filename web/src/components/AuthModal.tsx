@@ -36,8 +36,11 @@ export function AuthModal({ open, onClose, onSuccess }: AuthModalProps) {
 
   const currentPath = window.location.pathname + window.location.search;
   const nextUrl = encodeURIComponent(currentPath);
+  // Google sign-in is hidden until its return address is approved in the
+  // Google Cloud console (it fails with redirect_uri_mismatch today).
+  const showGoogle = false && providers.google_oauth_enabled;
   const oauthCount = [
-    providers.google_oauth_enabled,
+    showGoogle,
     providers.x_oauth_enabled,
     providers.github_oauth_enabled,
   ].filter(Boolean).length;
@@ -94,7 +97,7 @@ export function AuthModal({ open, onClose, onSuccess }: AuthModalProps) {
         {hasOAuth && (
           <>
             <div className={`mt-4 grid gap-2 ${oauthCount >= 2 ? 'grid-cols-2' : 'grid-cols-1'}`}>
-              {providers.google_oauth_enabled && (
+              {showGoogle && (
                 <a
                   href={`/auth/google/start?next=${nextUrl}`}
                   className={`flex items-center justify-center gap-2 rounded-lg border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-3 py-2.5 text-xs font-semibold text-[var(--ink-primary)] hover:bg-[var(--bg-subtle)] ${oauthCount === 3 ? 'col-span-2' : ''}`}
