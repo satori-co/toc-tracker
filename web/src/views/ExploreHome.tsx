@@ -100,17 +100,15 @@ export function ExploreHome() {
       {/* One featured map above the fold */}
       {featured?.primary_snapshot && (
         <section className="mt-8">
-          <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="text-xs font-semibold text-[var(--ink-muted)]">Featured map:</span>
-              <Link
-                to={`/a/${featured.actor.handle}`}
-                className="inline-flex items-center gap-1.5 rounded-full border border-[var(--actor-b-border)]/40 bg-[var(--actor-b-bg)] px-2.5 py-0.5 text-xs font-bold text-[var(--actor-b-text)] hover:opacity-90"
-              >
-                <span className="h-2 w-2 rounded-full bg-[var(--actor-b-border)]" />
-                {featured.actor.display_name}
-              </Link>
-              <span className="text-xs text-[var(--ink-secondary)]">{featured.actor.role_or_affiliation}</span>
+          <div className="mb-4 flex flex-wrap items-end justify-between gap-3">
+            <div>
+              <h2 className="text-lg font-bold tracking-tight text-[var(--ink-primary)]">Featured map</h2>
+              <p className="mt-1 text-[13px] text-[var(--ink-secondary)]">
+                <Link to={`/a/${featured.actor.handle}`} className="font-bold text-[var(--ink-primary)] hover:underline">
+                  {featured.actor.display_name}
+                </Link>{' '}
+                · {featured.actor.role_or_affiliation}
+              </p>
             </div>
             <Link to={`/a/${featured.actor.handle}`} className="text-xs font-semibold text-[var(--ink-primary)] hover:underline">
               Read the full map →
