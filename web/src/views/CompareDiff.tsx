@@ -70,6 +70,12 @@ export function CompareDiff() {
 
   return (
     <main className="mx-auto max-w-[1440px] px-4 py-6 sm:px-6">
+      <p className="mb-3 text-xs text-[var(--ink-secondary)]">
+        Pick two pages to see where their reasoning matches and where it parts.{' '}
+        <Link to="/cruxes" className="font-semibold text-[var(--ink-primary)] underline">
+          Or browse by topic
+        </Link>
+      </p>
       {/* Top Comparison Selector & View Switcher */}
       <section className="rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-4">
         <div className="flex flex-col justify-between gap-3 lg:flex-row lg:items-center">

@@ -2,15 +2,8 @@ import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { ArrowRight, Check, GitCompare, Search, BadgeCheck } from 'lucide-react';
 import { api } from '../api/client';
-import {
-  actorPalette,
-  shortActorName,
-  type ActorCard,
-  type CompareResponse,
-  type FieldCruxSummary,
-} from '../types';
+import { actorPalette, type ActorCard, type ActorDetailResponse } from '../types';
 import { SwimlaneCanvas } from '../components/SwimlaneCanvas';
-import { CompareInspectorDrawer } from '../components/CompareInspectorDrawer';
 
 import { authorshipLabel, draftNotice } from '../lib/authorship';
 
@@ -29,12 +22,13 @@ const HOME_SECTIONS: { key: HomeSection; label: string; blurb: string }[] = [
   { key: 'community', label: 'Community', blurb: 'People who wrote their own page: how they think, what they have built, and what they would lead.' },
 ];
 
+// The map shown at the top of the home page.
+const FEATURED_HANDLE = 'mats-ryan-kidd';
+
 export function ExploreHome() {
   const navigate = useNavigate();
   const [actors, setActors] = useState<ActorCard[]>([]);
-  const [cruxes, setCruxes] = useState<FieldCruxSummary[]>([]);
-  const [featuredDiff, setFeaturedDiff] = useState<CompareResponse | null>(null);
-  const [selectedClusterId, setSelectedClusterId] = useState<string | null>(null);
+  const [featured, setFeatured] = useState<ActorDetailResponse | null>(null);
   const [query, setQuery] = useState('');
   const [section, setSection] = useState<HomeSection>('organizations');
   const [statusFilter, setStatusFilter] = useState<string>('');
@@ -42,17 +36,15 @@ export function ExploreHome() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    Promise.all([
-      api.listActors(),
-      api.listCruxes(),
-      api.compare('dario-amodei', 'eliezer-yudkowsky').catch(() => null),
-    ])
-      .then(([a, c, diff]) => {
-        setActors(a);
-        setCruxes(c);
-        setFeaturedDiff(diff);
-      })
+    api
+      .listActors()
+      .then(setActors)
       .finally(() => setLoading(false));
+    // One map on the front page, so a first-time visitor sees what a theory of change looks like.
+    api
+      .getActor(FEATURED_HANDLE)
+      .then(setFeatured)
+      .catch(() => setFeatured(null));
   }, []);
 
   const filteredActors = actors.filter((a) => {
@@ -74,23 +66,16 @@ export function ExploreHome() {
     });
   }
 
-  const selectedDiffNode =
-    featuredDiff?.diff.nodes.find((n) => n.cluster_id === selectedClusterId) ?? null;
-
-  // Show only debates where people actually land on opposite sides first
-  const realDisagreements = cruxes.filter((c) => c.supporters.length > 0 && c.skeptics.length > 0);
-  const displayDisagreements = realDisagreements.length > 0 ? realDisagreements : cruxes;
-
   return (
     <main className="mx-auto max-w-[1440px] px-4 py-8 sm:px-6">
       {/* Clean Editorial Hero */}
       <section className="flex flex-col justify-between gap-6 border-b border-[var(--border-hairline)] pb-7 lg:flex-row lg:items-end">
         <div className="max-w-2xl">
           <h1 className="font-editorial text-3xl font-semibold tracking-tight text-[var(--ink-primary)] sm:text-[42px] sm:leading-[1.1]">
-            What AI Safety actors bet on, and where they split.
+            What AI safety actors bet on, and what would change their minds.
           </h1>
           <p className="mt-2.5 text-sm text-[var(--ink-secondary)] sm:text-[15px]">
-            Premises, bets, and what would change people&apos;s minds, side by side.
+            Organizations, experts and newcomers lay out their reasoning in the same five steps.
           </p>
         </div>
 
@@ -103,7 +88,7 @@ export function ExploreHome() {
             <ArrowRight className="h-4 w-4" />
           </Link>
           <Link
-            to="/compare?a=dario-amodei&b=eliezer-yudkowsky"
+            to="/compare"
             className="inline-flex items-center gap-2 rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] px-4 py-2.5 text-sm font-semibold text-[var(--ink-primary)] transition hover:bg-[var(--bg-subtle)]"
           >
             <GitCompare className="h-4 w-4" />
@@ -112,66 +97,31 @@ export function ExploreHome() {
         </div>
       </section>
 
-      {/* Above-the-Fold Interactive Comparison (2-color system + clickable inspector) */}
-      {featuredDiff && (
+      {/* One featured map above the fold */}
+      {featured?.primary_snapshot && (
         <section className="mt-8">
           <div className="mb-3 flex flex-wrap items-center justify-between gap-3">
-            <div className="flex flex-wrap items-center gap-2">
-              <span className="text-xs font-semibold text-[var(--ink-muted)]">Example comparison:</span>
-              <Link
-                to={`/a/${featuredDiff.actor_a.handle}`}
-                className="inline-flex items-center gap-1.5 rounded-full border border-[var(--actor-a-border)]/40 bg-[var(--actor-a-bg)] px-2.5 py-0.5 text-xs font-bold text-[var(--actor-a-text)] hover:opacity-90"
-              >
-                <span className="h-2 w-2 rounded-full bg-[var(--actor-a-border)]" />
-                {featuredDiff.actor_a.display_name}
+            <div className="flex flex-wrap items-baseline gap-2">
+              <span className="text-xs font-semibold text-[var(--ink-muted)]">Featured map:</span>
+              <Link to={`/a/${featured.actor.handle}`} className="text-sm font-bold text-[var(--ink-primary)] hover:underline">
+                {featured.actor.display_name}
               </Link>
-              <span className="text-xs text-[var(--ink-muted)]">vs</span>
-              <Link
-                to={`/a/${featuredDiff.actor_b.handle}`}
-                className="inline-flex items-center gap-1.5 rounded-full border border-[var(--actor-b-border)]/40 bg-[var(--actor-b-bg)] px-2.5 py-0.5 text-xs font-bold text-[var(--actor-b-text)] hover:opacity-90"
-              >
-                <span className="h-2 w-2 rounded-full bg-[var(--actor-b-border)]" />
-                {featuredDiff.actor_b.display_name}
-              </Link>
+              <span className="text-xs text-[var(--ink-secondary)]">{featured.actor.role_or_affiliation}</span>
             </div>
-
-            <div className="flex items-center gap-3 text-xs">
-              <span className="text-[var(--ink-secondary)]">
-                {featuredDiff.diff.summary.headline}
-              </span>
-              <Link
-                to="/compare?a=dario-amodei&b=eliezer-yudkowsky"
-                className="font-semibold text-[var(--ink-primary)] hover:underline"
-              >
-                Full comparison →
-              </Link>
-            </div>
+            <Link to={`/a/${featured.actor.handle}`} className="text-xs font-semibold text-[var(--ink-primary)] hover:underline">
+              Read the full map →
+            </Link>
           </div>
-
-          <div className={`grid gap-4 ${selectedDiffNode ? 'lg:grid-cols-[1fr_360px]' : 'grid-cols-1'}`}>
-            <SwimlaneCanvas
-              mode="compare"
-              diff={featuredDiff.diff}
-              actorAShort={shortActorName(featuredDiff.actor_a.display_name)}
-              actorBShort={shortActorName(featuredDiff.actor_b.display_name)}
-              actorAFull={featuredDiff.actor_a.display_name}
-              actorBFull={featuredDiff.actor_b.display_name}
-              selectedClusterId={selectedClusterId}
-              onSelectCluster={(cid) => setSelectedClusterId((prev) => (prev === cid ? null : cid))}
-              defaultHeight={580}
-            />
-            {selectedDiffNode && (
-              <CompareInspectorDrawer
-                diffNode={selectedDiffNode}
-                actorA={featuredDiff.actor_a}
-                actorB={featuredDiff.actor_b}
-                snapshotA={featuredDiff.snapshot_a}
-                snapshotB={featuredDiff.snapshot_b}
-                concepts={featuredDiff.concepts}
-                onClose={() => setSelectedClusterId(null)}
-              />
-            )}
-          </div>
+          <SwimlaneCanvas
+            mode="single"
+            nodes={featured.primary_snapshot.nodes}
+            edges={featured.primary_snapshot.edges}
+            updateCriteria={featured.primary_snapshot.update_criteria}
+            concepts={featured.concepts}
+            selectedLocalId={null}
+            onSelectNode={() => navigate(`/a/${featured.actor.handle}`)}
+            defaultHeight={520}
+          />
         </section>
       )}
 
@@ -354,119 +304,7 @@ export function ExploreHome() {
           </div>
         )}
       </section>
-
-      {/* Active Disagreements */}
-      <section className="mt-14 pb-16">
-        <div className="mb-4 flex items-center justify-between">
-          <h2 className="text-lg font-bold tracking-tight text-[var(--ink-primary)]">
-            Active Disagreements
-          </h2>
-          <Link to="/cruxes" className="text-xs font-semibold text-[var(--ink-primary)] hover:underline">
-            All disagreements →
-          </Link>
-        </div>
-
-        <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-          {displayDisagreements.slice(0, 3).map((item) => {
-            const firstSup = item.supporters[0];
-            const firstSkep = item.skeptics[0];
-            return (
-              <div
-                key={item.root_concept_id}
-                className="flex flex-col justify-between rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-5"
-              >
-                <div>
-                  <span className="font-mono-meta text-[10px] font-semibold uppercase tracking-wider text-[var(--ink-muted)]">
-                    {item.stage}
-                  </span>
-                  <Link
-                    to={`/concept/${encodeURIComponent(item.root_concept_id)}`}
-                    className="mt-1 block text-[15px] font-bold leading-snug text-[var(--ink-primary)] hover:underline"
-                  >
-                    {item.title}
-                  </Link>
-
-                  <div className="mt-4 space-y-2.5">
-                    <div>
-                      <div className="text-[11px] font-semibold text-emerald-800">Agree / Betting</div>
-                      <div className="mt-1 flex flex-wrap gap-1.5">
-                        {item.supporters.length > 0 ? (
-                          item.supporters.map((s) => (
-                            <Link
-                              key={s.actor_id}
-                              to={`/a/${s.handle}`}
-                              className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-medium text-emerald-900 hover:bg-emerald-100"
-                            >
-                              <span>{shortActorName(s.display_name)}</span>
-                              <span className="font-mono-meta text-[10px] opacity-75">· {s.credence_label}</span>
-                            </Link>
-                          ))
-                        ) : (
-                          <span className="text-[11px] italic text-[var(--ink-muted)]">None yet</span>
-                        )}
-                      </div>
-                    </div>
-
-                    <div>
-                      <div className="text-[11px] font-semibold text-rose-800">Skeptical / Rejected</div>
-                      <div className="mt-1 flex flex-wrap gap-1.5">
-                        {item.skeptics.length > 0 ? (
-                          item.skeptics.map((s) => (
-                            <Link
-                              key={s.actor_id}
-                              to={`/a/${s.handle}`}
-                              className="inline-flex items-center gap-1 rounded-full bg-rose-50 px-2.5 py-0.5 text-[11px] font-medium text-rose-900 hover:bg-rose-100"
-                            >
-                              <span>{shortActorName(s.display_name)}</span>
-                              <span className="font-mono-meta text-[10px] opacity-75">· {s.credence_label}</span>
-                            </Link>
-                          ))
-                        ) : (
-                          <span className="text-[11px] italic text-[var(--ink-muted)]">None yet</span>
-                        )}
-                      </div>
-                    </div>
-                  </div>
-                </div>
-
-                {firstSup && firstSkep && (
-                  <div className="mt-4 border-t border-[var(--border-hairline)] pt-3">
-                    <Link
-                      to={`/compare?a=${encodeURIComponent(firstSup.handle)}&b=${encodeURIComponent(firstSkep.handle)}`}
-                      className="text-xs font-semibold text-[var(--ink-primary)] hover:underline"
-                    >
-                      Compare {shortActorName(firstSup.display_name)} vs {shortActorName(firstSkep.display_name)} →
-                    </Link>
-                  </div>
-                )}
-              </div>
-            );
-          })}
-        </div>
-      </section>
-
-      {/* Floating Compare Tray */}
-      {comparePick.length > 0 && (
-        <div className="fixed bottom-5 left-1/2 z-40 flex -translate-x-1/2 items-center gap-3 rounded-2xl border border-[var(--ink-primary)] bg-[var(--ink-primary)] px-4 py-2.5 text-xs text-white shadow-xl">
-          <span>
-            Selected ({comparePick.length}/2):{' '}
-            <strong className="font-mono-meta">{comparePick.join(' vs ')}</strong>
-          </span>
-          {comparePick.length === 2 ? (
-            <button
-              onClick={() => navigate(`/compare?a=${encodeURIComponent(comparePick[0])}&b=${encodeURIComponent(comparePick[1])}`)}
-              className="rounded-lg bg-white px-3 py-1 font-semibold text-[var(--ink-primary)] hover:opacity-90"
-            >
-              Compare Now →
-            </button>
-          ) : (
-            <span className="text-zinc-300">Pick 1 more to compare</span>
-          )}
-          <button onClick={() => setComparePick([])} className="text-zinc-400 hover:text-white">
-            Clear
-          </button>
-        </div>
-      )}
+      <div className="pb-16" />
     </main>
   );
 }
