@@ -634,7 +634,7 @@ export function ActorProfile({ user, isAdmin = false, onOpenAuth }: ActorProfile
         <div className="mt-5 flex gap-5 overflow-x-auto border-t border-[var(--border-hairline)]">
           {(
             [
-              ['flowchart', 'Flowchart'],
+              ['flowchart', 'Theory of Change'],
               ['brief', essayContent ? 'Written & Outline' : 'Outline & Notes'],
               ['influences', `Influences & Sources (${refLinks.length})`],
               ['criteria', `Update Criteria (${snapshot?.update_criteria.length ?? 0})`],
@@ -702,14 +702,14 @@ export function ActorProfile({ user, isAdmin = false, onOpenAuth }: ActorProfile
           )}
 
           <div className="rounded-2xl border border-dashed border-[var(--border-strong)] bg-[var(--bg-surface)] p-6 text-center">
-            <p className="text-sm font-semibold text-[var(--ink-primary)]">No flowchart yet.</p>
+            <p className="text-sm font-semibold text-[var(--ink-primary)]">No theory of change yet.</p>
             {isOwner && (
               <Link
                 to={`/studio?edit=${encodeURIComponent(actor.handle)}`}
                 className="mt-3 inline-flex items-center gap-1.5 rounded-lg bg-[var(--ink-primary)] px-4 py-2 text-xs font-semibold text-white hover:opacity-90"
               >
                 <Pencil className="h-3.5 w-3.5" />
-                Build Flowchart
+                Build your theory of change
               </Link>
             )}
           </div>
@@ -840,7 +840,7 @@ export function ActorProfile({ user, isAdmin = false, onOpenAuth }: ActorProfile
                     </div>
                   ) : (
                     <p className="mt-3 text-xs text-[var(--ink-muted)]">
-                      Nothing written here yet. Add notes, caveats, or a full write-up to go with the flowchart.
+                      Nothing written here yet. Add notes, caveats, or a full write-up to go with the theory of change.
                     </p>
                   )}
                 </div>

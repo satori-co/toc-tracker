@@ -700,7 +700,7 @@ export function Studio({ user, onOpenAuth, onPublished }: StudioProps) {
     );
     if (exists) return;
     if (wouldCreateCycle(edges, sourceLocalId, targetLocalId)) {
-      setAiNotice('That arrow would create a loop. Flowcharts must stay acyclic (left to right).');
+      setAiNotice('That arrow would create a loop. A theory of change must run left to right, with no loops.');
       return;
     }
     pushUndo();
@@ -794,7 +794,7 @@ export function Studio({ user, onOpenAuth, onPublished }: StudioProps) {
     setPublishError(null);
     const activeNodes = nodes.filter((n) => n.stance === 'active' || n.stance === 'open_crux');
     if (activeNodes.length === 0) {
-      setPublishError('Add at least one active node to your flowchart before publishing.');
+      setPublishError('Add at least one active node to your theory of change before publishing.');
       return;
     }
     const missingRationaleNode = activeNodes.find(
@@ -2002,7 +2002,7 @@ export function Studio({ user, onOpenAuth, onPublished }: StudioProps) {
                     )}
                   </div>
                   <p className="mt-0.5 text-[11px] text-[var(--ink-secondary)]">
-                    Adds approaches you&apos;re not betting on below your flowchart (never removes your active nodes).
+                    Adds approaches you&apos;re not betting on below your theory of change (never removes your active nodes).
                   </p>
                   <input
                     type="text"

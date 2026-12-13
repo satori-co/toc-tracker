@@ -124,7 +124,7 @@ export function CompareDiff() {
             <div className="inline-flex rounded-xl border border-[var(--border-hairline)] bg-[var(--bg-subtle)] p-0.5">
               {(
                 [
-                  ['flowchart', 'Flowchart'],
+                  ['flowchart', 'Map'],
                   ['matrix', 'Table'],
                   ['split', 'Side-by-Side'],
                 ] as [CompareLens, string][]
