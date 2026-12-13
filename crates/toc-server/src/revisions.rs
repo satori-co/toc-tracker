@@ -32,6 +32,9 @@ pub struct PageRevision {
     pub edges: Vec<RevisionEdge>,
     pub update_criteria: Vec<RevisionCriterion>,
     pub references: Vec<ReferenceLink>,
+    /// Only used when the page is new. Defaults to an organization.
+    #[serde(default)]
+    pub kind: Option<ActorKind>,
 }
 
 #[derive(Debug, Clone, Deserialize)]
@@ -165,7 +168,7 @@ pub async fn apply_revision(repo: &dyn Repository, rev: &PageRevision) -> Result
                 id: format!("act_{}", rev.handle.replace('-', "_")),
                 handle: rev.handle.clone(),
                 display_name: rev.display_name.clone(),
-                kind: ActorKind::Organization,
+                kind: rev.kind.unwrap_or(ActorKind::Organization),
                 role_or_affiliation: String::new(),
                 one_line_stance: None,
                 contact_preference: None,
