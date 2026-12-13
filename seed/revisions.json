@@ -19944,5 +19944,364 @@
     "note": "Lists Grantmaking 50x and three past hackathons."
    }
   ]
+ },
+ {
+  "handle": "ben-norman",
+  "kind": "individual",
+  "display_name": "Ben Norman",
+  "role_or_affiliation": "Runs Rapid Grants at BlueDot Impact. Joined as one of its first Grantmaking Fellows in 2026 before taking over the program.",
+  "one_line_stance": "He thinks AI could soon be smarter than humans at almost everything, and bets on backing promising people early with small, fast grants for work with a clear path to reducing catastrophic risk from AI.",
+  "summary": "Ben Norman runs BlueDot Impact's Rapid Grants. On his personal site he writes that AI could soon be smarter than humans at almost everything and that he wants to help the world handle that well. He previously worked part-time at the Safe AI Forum on international coordination against AI-enabled biological misuse, and co-wrote a report with Alex Csaky arguing that tools for better decisions and coordination are underbuilt and that getting them used, not building them, is the main bottleneck. In his grantmaking he treats grants as bets on people as much as projects, and asks first how a project would help AI go well. Much of his public writing is about how the program decides, written as \"we.\"",
+  "bio_url": "https://benjnorman.com/",
+  "tag": "field-building",
+  "changelog_note": "First community-written page, built from his personal site and his own and co-written posts, December 13, 2026.",
+  "nodes": [
+   {
+    "local_id": "n0",
+    "stage": "premise",
+    "stance": "active",
+    "title": "AI could soon be smarter than humans at almost everything",
+    "description": "In his own words on his personal site, he believes AI could soon surpass humans at almost everything, and his stated aim is to help the world handle that well. This is the starting point for the rest of his work.",
+    "credence": "high",
+    "is_crux": false,
+    "bet_priority": null,
+    "note": "The phrase \"could soon\" on his site links to 80,000 Hours' primer on why AGI could come soon, which he points to as support. That primer is not his writing.",
+    "citations": [
+     {
+      "label": "Ben Norman, personal website (last updated October 2026)",
+      "url": "https://benjnorman.com/",
+      "quote": "I believe that AI could soon be smarter than humans at almost everything."
+     },
+     {
+      "label": "Ben Norman, personal website (last updated October 2026)",
+      "url": "https://benjnorman.com/",
+      "quote": "I want to help the world navigate this situation well."
+     }
+    ],
+    "reuse_concept_id": null,
+    "topic_concept_id": null
+   },
+   {
+    "local_id": "n1",
+    "stage": "premise",
+    "stance": "active",
+    "title": "Decision tools that matter most may not be built in time by default",
+    "description": "He and his co-authors argue that the quality of decisions made during the transition to transformative AI will matter a great deal, and that markets alone will leave some of the most important tools for better decisions and coordination unbuilt, late, or unevenly shared.",
+    "credence": "medium",
+    "is_crux": false,
+    "bet_priority": null,
+    "note": "From a report he co-wrote with Alex Csaky and a follow-up post co-written with Joshua Landes, Harry Waterman and Alex Csaky. Rated medium because it is a shared view on one area, not his general theory of the field.",
+    "citations": [
+     {
+      "label": "State of the Field: AI for Epistemics and Coordination, Oct 2, 2026 (LessWrong, via GreaterWrong mirror)",
+      "url": "https://www.greaterwrong.com/posts/uw8RQ8yjKexnhTw6E/state-of-the-field-ai-for-epistemics-and-coordination",
+      "quote": "Whether transformative AI arrives soon or much later, the quality of the decisions made during the transition will matter significantly."
+     },
+     {
+      "label": "State of the Field: AI for Epistemics and Coordination, Oct 2, 2026 (LessWrong, via GreaterWrong mirror)",
+      "url": "https://www.greaterwrong.com/posts/uw8RQ8yjKexnhTw6E/state-of-the-field-ai-for-epistemics-and-coordination",
+      "quote": "It is very unclear whether the tools and technologies that matter most will be built well, early enough to shape norms, and made available as a public good."
+     },
+     {
+      "label": "Can AI Help Humanity Make Better Decisions?, Oct 2, 2026",
+      "url": "https://blog.bluedot.org/p/can-ai-help-humanity-make-better",
+      "quote": "The full apparatus of AI tools to enable better decisions and coordination will not be built by default."
+     }
+    ],
+    "reuse_concept_id": null,
+    "topic_concept_id": null
+   },
+   {
+    "local_id": "n2",
+    "stage": "bottleneck",
+    "stance": "active",
+    "title": "Many proposals stop short of a path to impact",
+    "description": "He writes that the most common gap in grant applications is not explaining what happens after the work is done: who the results would inform and what that person would do differently. Another is proposing work that already exists.",
+    "credence": "high",
+    "is_crux": false,
+    "bet_priority": null,
+    "note": "Listed first of six common reasons for rejection. He adds that the program does not expect a bulletproof theory of change from every applicant.",
+    "citations": [
+     {
+      "label": "Common Reasons We Reject Rapid Grants Applications, Dec 12, 2026",
+      "url": "https://blog.bluedot.org/p/common-reasons-we-reject-rapid-grants",
+      "quote": "even if this project is executed perfectly, what happens next, and how might this ultimately help AI go well?"
+     },
+     {
+      "label": "Common Reasons We Reject Rapid Grants Applications, Dec 12, 2026",
+      "url": "https://blog.bluedot.org/p/common-reasons-we-reject-rapid-grants",
+      "quote": "Many applications stop a few steps short of answering this."
+     },
+     {
+      "label": "Common Reasons We Reject Rapid Grants Applications, Dec 12, 2026",
+      "url": "https://blog.bluedot.org/p/common-reasons-we-reject-rapid-grants",
+      "quote": "we certainly don’t expect every applicant to have a bulletproof theory of change."
+     }
+    ],
+    "reuse_concept_id": null,
+    "topic_concept_id": null
+   },
+   {
+    "local_id": "n3",
+    "stage": "bottleneck",
+    "stance": "active",
+    "title": "Getting tools used is harder than building them",
+    "description": "He and his co-authors found that in AI for decisions and coordination, prototypes are often easy to build but hard to get adopted. Few projects reach real use, so there are few clear wins, so funders and builders stay unsure about the whole area.",
+    "credence": "medium",
+    "is_crux": false,
+    "bet_priority": null,
+    "note": "The interview evidence behind this was gathered by Alex Csaky; the summary of it is written as the two authors' shared view. The report also notes a minority view that few tools yet deliver enough value to justify changing a workflow.",
+    "citations": [
+     {
+      "label": "State of the Field: AI for Epistemics and Coordination, Oct 2, 2026 (LessWrong, via GreaterWrong mirror)",
+      "url": "https://www.greaterwrong.com/posts/uw8RQ8yjKexnhTw6E/state-of-the-field-ai-for-epistemics-and-coordination",
+      "quote": "the most consistent theme was that building a prototype is often far easier than getting it used"
+     },
+     {
+      "label": "State of the Field: AI for Epistemics and Coordination, Oct 2, 2026 (LessWrong, via GreaterWrong mirror)",
+      "url": "https://www.greaterwrong.com/posts/uw8RQ8yjKexnhTw6E/state-of-the-field-ai-for-epistemics-and-coordination",
+      "quote": "few projects reach deployment, so the field produces few clear wins, so funders and builders remain uncertain about the category."
+     }
+    ],
+    "reuse_concept_id": null,
+    "topic_concept_id": null
+   },
+   {
+    "local_id": "n4",
+    "stage": "intervention",
+    "stance": "active",
+    "title": "Small grants, decided in about five days",
+    "description": "Rapid Grants funds AI safety and biosecurity work up to $20,000 and aims to decide in about five days on average. To keep that speed at high volume, it does not give individual feedback to declined applicants, and it asks for more evidence as the ask grows.",
+    "credence": "high",
+    "is_crux": false,
+    "bet_priority": null,
+    "note": "From his December 2026 post. He reports that in October and November 2026 the program reviewed 2,707 applications and approved 482, and approved about 26% of asks under $5,000 against about 8% of asks over $15,000.",
+    "citations": [
+     {
+      "label": "Common Reasons We Reject Rapid Grants Applications, Dec 12, 2026",
+      "url": "https://blog.bluedot.org/p/common-reasons-we-reject-rapid-grants",
+      "quote": "Due to the program’s increasingly high-volume and quick turnaround time (we aim for 5 days on average), it does not make sense for us to provide individual feedback on the applications we decline."
+     },
+     {
+      "label": "Common Reasons We Reject Rapid Grants Applications, Dec 12, 2026",
+      "url": "https://blog.bluedot.org/p/common-reasons-we-reject-rapid-grants",
+      "quote": "Generally, the more you ask for, the more evidence we need that you can deliver."
+     }
+    ],
+    "reuse_concept_id": null,
+    "topic_concept_id": null
+   },
+   {
+    "local_id": "n5",
+    "stage": "intervention",
+    "stance": "active",
+    "title": "Fund deployment and longer runway, not just prototypes",
+    "description": "He and his co-authors recommend paying to get proven tools into organizations whose decisions matter most during the AI transition, and running fellowships long enough to carry people through the 6 to 18 months after a first grant. He and colleagues also ran a weekend hackathon to act on the report.",
+    "credence": "medium",
+    "is_crux": false,
+    "bet_priority": null,
+    "note": "The report lists four recommendations, unranked; this node covers the deployment and runway ones. About 20 people took part in the hackathon out of 143 applicants, and the authors' main lesson was that teams needed more help choosing worthwhile problems and target users than expected.",
+    "citations": [
+     {
+      "label": "State of the Field: AI for Epistemics and Coordination, Oct 2, 2026 (LessWrong, via GreaterWrong mirror)",
+      "url": "https://www.greaterwrong.com/posts/uw8RQ8yjKexnhTw6E/state-of-the-field-ai-for-epistemics-and-coordination",
+      "quote": "We recommend funding the deployment of useful AI and epistemics tools into organisations whose decisions matter most during the transition to transformative AI."
+     },
+     {
+      "label": "State of the Field: AI for Epistemics and Coordination, Oct 2, 2026 (LessWrong, via GreaterWrong mirror)",
+      "url": "https://www.greaterwrong.com/posts/uw8RQ8yjKexnhTw6E/state-of-the-field-ai-for-epistemics-and-coordination",
+      "quote": "The 6 to 18 month stretch between a first grant and an organisation-scale raise is where the field loses its people."
+     },
+     {
+      "label": "Can AI Help Humanity Make Better Decisions?, Oct 2, 2026",
+      "url": "https://blog.bluedot.org/p/can-ai-help-humanity-make-better",
+      "quote": "run a field-building event as an attempt to bring competent builders and operators into the space."
+     }
+    ],
+    "reuse_concept_id": null,
+    "topic_concept_id": null
+   },
+   {
+    "local_id": "n6",
+    "stage": "bet",
+    "stance": "active",
+    "title": "Bets on people as much as on projects",
+    "description": "His main bet is backing promising people early. The program may fund a project it is not fully sure of if it helps someone new to the field build a network or apply their skills, and it welcomes vague but early exploration if the first step is clear.",
+    "credence": "high",
+    "is_crux": false,
+    "bet_priority": "primary",
+    "note": "He counts prior engagement, such as a BlueDot course, public writing or a competitive fellowship like MATS or Astra, as evidence about the person, while staying open to newcomers with promising applications. The third quote is from his co-written report, which makes the same case for field-building programs.",
+    "citations": [
+     {
+      "label": "Common Reasons We Reject Rapid Grants Applications, Dec 12, 2026",
+      "url": "https://blog.bluedot.org/p/common-reasons-we-reject-rapid-grants",
+      "quote": "Our grants are bets on people as much as they are bets on projects"
+     },
+     {
+      "label": "Common Reasons We Reject Rapid Grants Applications, Dec 12, 2026",
+      "url": "https://blog.bluedot.org/p/common-reasons-we-reject-rapid-grants",
+      "quote": "After all, these grants are often meant to be early stage, uncertain bets on people and projects that may pay off immensely."
+     },
+     {
+      "label": "State of the Field: AI for Epistemics and Coordination, Oct 2, 2026 (LessWrong, via GreaterWrong mirror)",
+      "url": "https://www.greaterwrong.com/posts/uw8RQ8yjKexnhTw6E/state-of-the-field-ai-for-epistemics-and-coordination",
+      "quote": "This may favour taking many bets and funding people with broad freedom rather than locking programmes into fixed multi-year agendas."
+     }
+    ],
+    "reuse_concept_id": null,
+    "topic_concept_id": null
+   },
+   {
+    "local_id": "n7",
+    "stage": "outcome",
+    "stance": "active",
+    "title": "Helping AI go well by reducing catastrophic risk",
+    "description": "Success is work that helps the world get through the arrival of very capable AI well, by changing what someone does about catastrophic risks. In his grantmaking, work on smaller-scale harms or on making AI more capable may be worthwhile but is out of scope.",
+    "credence": "high",
+    "is_crux": false,
+    "bet_priority": null,
+    "note": "Combines his personal site with reasons one and two of his December 2026 post.",
+    "citations": [
+     {
+      "label": "Ben Norman, personal website (last updated October 2026)",
+      "url": "https://benjnorman.com/",
+      "quote": "I want to help the world navigate this situation well."
+     },
+     {
+      "label": "Common Reasons We Reject Rapid Grants Applications, Dec 12, 2026",
+      "url": "https://blog.bluedot.org/p/common-reasons-we-reject-rapid-grants",
+      "quote": "how might this ultimately help AI go well?"
+     },
+     {
+      "label": "Common Reasons We Reject Rapid Grants Applications, Dec 12, 2026",
+      "url": "https://blog.bluedot.org/p/common-reasons-we-reject-rapid-grants",
+      "quote": "we receive applications that are about AI, but do not relate to catastrophic risks in any way."
+     }
+    ],
+    "reuse_concept_id": null,
+    "topic_concept_id": null
+   },
+   {
+    "local_id": "r1",
+    "stage": "intervention",
+    "stance": "rejected",
+    "title": "Funding AI work outside catastrophic risk",
+    "description": "He declines to fund AI projects unrelated to catastrophic risk, such as safety testing for one commercial product, bias in AI systems, general software security, or work that mainly makes AI more capable.",
+    "credence": null,
+    "is_crux": false,
+    "bet_priority": null,
+    "note": "Reason two of six in his December 2026 post.",
+    "citations": [
+     {
+      "label": "Common Reasons We Reject Rapid Grants Applications, Dec 12, 2026",
+      "url": "https://blog.bluedot.org/p/common-reasons-we-reject-rapid-grants",
+      "quote": "While some of the work in this category may well be worthwhile to fund, it’s not what this program is for."
+     }
+    ],
+    "reuse_concept_id": null,
+    "topic_concept_id": null
+   }
+  ],
+  "edges": [
+   {
+    "source": "n0",
+    "target": "n1",
+    "relation": "leads_to"
+   },
+   {
+    "source": "n0",
+    "target": "n7",
+    "relation": "leads_to"
+   },
+   {
+    "source": "n1",
+    "target": "n3",
+    "relation": "leads_to"
+   },
+   {
+    "source": "n3",
+    "target": "n5",
+    "relation": "leads_to"
+   },
+   {
+    "source": "n2",
+    "target": "n4",
+    "relation": "leads_to"
+   },
+   {
+    "source": "n4",
+    "target": "n6",
+    "relation": "leads_to"
+   },
+   {
+    "source": "n2",
+    "target": "n6",
+    "relation": "leads_to"
+   },
+   {
+    "source": "n5",
+    "target": "n6",
+    "relation": "leads_to"
+   },
+   {
+    "source": "n6",
+    "target": "n7",
+    "relation": "leads_to"
+   }
+  ],
+  "update_criteria": [
+   {
+    "target_local_id": "n5",
+    "trigger": "IF lack of runway turns out not to be why people leave the field, and the real cause is a shortage of good projects or deployment opportunities",
+    "timeframe": null,
+    "pivot_action": "THEN he and his co-authors write that more fellowships alone probably would not solve the problem, weakening the case for longer-runway programs.",
+    "status": "watching",
+    "evidence_urls": [
+     "https://www.greaterwrong.com/posts/uw8RQ8yjKexnhTw6E/state-of-the-field-ai-for-epistemics-and-coordination"
+    ]
+   },
+   {
+    "target_local_id": "n4",
+    "trigger": "IF the benefits of writing individual feedback for declined applicants came to outweigh the time it costs",
+    "timeframe": null,
+    "pivot_action": "THEN the program would reconsider giving feedback. For now he writes that they do not think it does, and he published six common reasons for rejection instead.",
+    "status": "watching",
+    "evidence_urls": [
+     "https://blog.bluedot.org/p/common-reasons-we-reject-rapid-grants"
+    ]
+   }
+  ],
+  "references": [
+   {
+    "title": "Ben Norman, personal website",
+    "url": "https://benjnorman.com/",
+    "note": "His own one-page site, last updated October 2026, listing his current and past work. It still describes him as a part-time Grantmaking Fellow, before he took over Rapid Grants."
+   },
+   {
+    "title": "\"State of the Field: AI for Epistemics and Coordination,\" LessWrong, October 2, 2026",
+    "url": "https://www.lesswrong.com/posts/uw8RQ8yjKexnhTw6E/state-of-the-field-ai-for-epistemics-and-coordination",
+    "note": "Report co-written with Alex Csaky and linked from his site. Section 3 is in Alex Csaky's voice. Quotes on this page were checked against the GreaterWrong mirror of the same post."
+   },
+   {
+    "title": "\"Common Reasons We Reject Rapid Grants Applications,\" BlueDot blog, December 12, 2026",
+    "url": "https://blog.bluedot.org/p/common-reasons-we-reject-rapid-grants",
+    "note": "His main public statement of how the program decides. \"Our grants are bets on people as much as they are bets on projects.\""
+   },
+   {
+    "title": "\"Can AI Help Humanity Make Better Decisions?\" BlueDot blog, October 2, 2026",
+    "url": "https://blog.bluedot.org/p/can-ai-help-humanity-make-better",
+    "note": "Co-written with Joshua Landes, Harry Waterman and Alex Csaky, on the weekend hackathon he and Alex ran."
+   },
+   {
+    "title": "\"On $5M of Rapid Grants,\" BlueDot blog, December 2, 2026",
+    "url": "https://blog.bluedot.org/p/on-5m-of-rapid-grants",
+    "note": "Joshua Landes's retrospective, written as he handed the program to Ben Norman. Background on the program, not his own words."
+   },
+   {
+    "title": "\"Why AGI could be here soon and what you can do about it: a primer,\" 80,000 Hours",
+    "url": "https://80000hours.org/ai/guide/summary/",
+    "note": "Written by Benjamin Todd, not by him. His site links it as support for his belief that AI could soon be smarter than humans."
+   }
+  ]
  }
 ]
