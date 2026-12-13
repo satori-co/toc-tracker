@@ -19641,5 +19641,308 @@
     "note": "LawZero's release on the funding from Canada and Germany."
    }
   ]
+ },
+ {
+  "handle": "mangrove",
+  "display_name": "Mangrove",
+  "role_or_affiliation": "Mangrove PBC, an online platform where people learn AI safety by doing short team projects. Host of the Grantmaking 50x hackathon, December 11 to 13, 2026.",
+  "one_line_stance": "AI safety is short of skilled people it can trust to ship, so Mangrove has people learn by doing short team projects that leave public work, peer references and a record that organizations can hire on.",
+  "summary": "Mangrove says AI safety is held back by a shortage of skilled people who understand the field, not by budget. Most people who finish an intro course have no way to practice the work, no record of it and no one holding them to it. Mangrove's answer is short, part-time team projects matched by calendar overlap, each shipping something public, with a profile built from that work. It also runs contests and hackathons, including one on helping grantmakers keep up with growing AI safety funding.",
+  "bio_url": "https://mangrove.one/",
+  "tag": "field-building",
+  "changelog_note": "First community-written page for Mangrove, built from its own home page and hackathon page, December 13, 2026.",
+  "nodes": [
+   {
+    "local_id": "n1",
+    "stage": "premise",
+    "stance": "active",
+    "title": "AI safety is short of skilled people, not money",
+    "description": "Mangrove says AI safety is bottlenecked on skilled talent that understands the field. It says most hiring organizations name trusted people who can ship, not budget, as their constraint.",
+    "credence": "high",
+    "is_crux": false,
+    "bet_priority": null,
+    "note": "The opening claim of Mangrove's home page, repeated in the page's longer explanation of that claim. Mangrove says it does not publish a count of the field's open roles because nobody has given it one.",
+    "citations": [
+     {
+      "label": "Mangrove home page, read Dec 13, 2026",
+      "url": "https://mangrove.one/",
+      "quote": "AI safety is bottlenecked on skilled talent that understands the field"
+     },
+     {
+      "label": "Mangrove home page, read Dec 13, 2026",
+      "url": "https://mangrove.one/",
+      "quote": "most say the bottleneck is not budget, it is people they can trust to ship."
+     }
+    ],
+    "reuse_concept_id": null,
+    "topic_concept_id": null
+   },
+   {
+    "local_id": "n2",
+    "stage": "bottleneck",
+    "stance": "active",
+    "title": "Few people get a next step after an intro course",
+    "description": "Mangrove says about 10,000 people finish an AI safety intro course each year and fewer than 5% reach a structured next step. The rest lack a way to practice the work, a record of what they did, and people who notice when they stop showing up.",
+    "credence": "high",
+    "is_crux": false,
+    "bet_priority": null,
+    "note": "From the home page's explanation of why projects are the way to build skill. Mangrove says this is the gap it fills.",
+    "citations": [
+     {
+      "label": "Mangrove home page, read Dec 13, 2026",
+      "url": "https://mangrove.one/",
+      "quote": "Around 10,000 people complete an AI safety intro course every year. Fewer than 5% land in a structured next step like Generator, MATS, Astra, or Anthropic Fellows."
+     },
+     {
+      "label": "Mangrove home page, read Dec 13, 2026",
+      "url": "https://mangrove.one/",
+      "quote": "Without shipped artifacts to point to, every job application is a leap of faith for both sides."
+     },
+     {
+      "label": "Mangrove home page, read Dec 13, 2026",
+      "url": "https://mangrove.one/",
+      "quote": "This is the gap Mangrove fills."
+     }
+    ],
+    "reuse_concept_id": null,
+    "topic_concept_id": null
+   },
+   {
+    "local_id": "n3",
+    "stage": "bottleneck",
+    "stance": "active",
+    "title": "Funding is growing faster than grantmakers can give it out",
+    "description": "Mangrove's December 2026 hackathon starts from the view that AI safety is set to receive billions from the OpenAI and Anthropic public offerings, more than any grantmaker can currently allocate.",
+    "credence": "medium",
+    "is_crux": false,
+    "bet_priority": null,
+    "note": "This is the framing of the Grantmaking 50x hackathon, hosted by Mangrove's Ryan Junejo, rather than a claim on the home page. The medium rating is our reading: it is stated as an event brief, not as Mangrove's core strategy.",
+    "citations": [
+     {
+      "label": "Grantmaking 50x hackathon page, Dec 2026",
+      "url": "https://mangrove.one/hackathon/grantmaking-50x",
+      "quote": "AI safety funding is outgrowing grantmakers. Design interventions to help them keep up."
+     },
+     {
+      "label": "Grantmaking 50x hackathon page, Dec 2026",
+      "url": "https://mangrove.one/hackathon/grantmaking-50x",
+      "quote": "more than any grantmaker can currently allocate. Help them find solutions."
+     }
+    ],
+    "reuse_concept_id": null,
+    "topic_concept_id": null
+   },
+   {
+    "local_id": "n4",
+    "stage": "intervention",
+    "stance": "active",
+    "title": "Learn by doing short, part-time team projects",
+    "description": "Instead of more coursework, members join small teams that work on a real problem for a few hours a week over a few weeks and ship something public at the end. Mangrove contrasts this with courses, which teach concepts, and fellowships, which take few applicants.",
+    "credence": "high",
+    "is_crux": false,
+    "bet_priority": null,
+    "note": "From the home page's frequently asked questions, which compare Mangrove with BlueDot courses and MATS fellowships.",
+    "citations": [
+     {
+      "label": "Mangrove home page, read Dec 13, 2026",
+      "url": "https://mangrove.one/",
+      "quote": "Courses like BlueDot teach foundational concepts, whereas Mangrove is an environment to learn by producing output."
+     },
+     {
+      "label": "Mangrove home page, read Dec 13, 2026",
+      "url": "https://mangrove.one/",
+      "quote": "Projects are normally four to seven hours of participation a week, for a median length of three weeks."
+     },
+     {
+      "label": "Mangrove home page, read Dec 13, 2026",
+      "url": "https://mangrove.one/",
+      "quote": "Every project ships something public at a URL: a repo, a doc, a paper, a recorded walkthrough."
+     }
+    ],
+    "reuse_concept_id": null,
+    "topic_concept_id": null
+   },
+   {
+    "local_id": "n5",
+    "stage": "intervention",
+    "stance": "active",
+    "title": "A profile built from work, not self-description",
+    "description": "Each member's profile is assembled from the projects they shipped, the roles they held, references from teammates and badges for what they finished. None of it is self-reported, so a hiring manager can check it.",
+    "credence": "high",
+    "is_crux": false,
+    "bet_priority": null,
+    "note": "From the home page section on getting hired. Mangrove says the profile has no five-star averages and no mark against a project that did not work out.",
+    "citations": [
+     {
+      "label": "Mangrove home page, read Dec 13, 2026",
+      "url": "https://mangrove.one/",
+      "quote": "A Mangrove profile is not a CV you write about yourself. It is assembled from work you actually did, by the people you did it with."
+     },
+     {
+      "label": "Mangrove home page, read Dec 13, 2026",
+      "url": "https://mangrove.one/",
+      "quote": "Four things land on it, and not one of them is self-reported:"
+     }
+    ],
+    "reuse_concept_id": null,
+    "topic_concept_id": null
+   },
+   {
+    "local_id": "n6",
+    "stage": "bet",
+    "stance": "active",
+    "title": "Open, continuous projects that anyone, anywhere can join",
+    "description": "Mangrove's main bet is a platform that runs all year with no fixed start dates, matching teams by overlapping free time rather than location, so people do not have to move to a hub to contribute.",
+    "credence": "high",
+    "is_crux": false,
+    "bet_priority": "primary",
+    "note": "From the home page. As of December 13, 2026, the page counted 11 projects shipped by 385 members and one hackathon run, and said it will name job placements only when there are some.",
+    "citations": [
+     {
+      "label": "Mangrove home page, read Dec 13, 2026",
+      "url": "https://mangrove.one/",
+      "quote": "Mangrove runs continuously, with no fixed start dates."
+     },
+     {
+      "label": "Mangrove home page, read Dec 13, 2026",
+      "url": "https://mangrove.one/",
+      "quote": "Mangrove's overlap-matching means you do not have to move to Berkeley or London to be in the work."
+     }
+    ],
+    "reuse_concept_id": null,
+    "topic_concept_id": null
+   },
+   {
+    "local_id": "n7",
+    "stage": "bet",
+    "stance": "active",
+    "title": "Hackathons and contests on the field's open problems",
+    "description": "Mangrove also runs hackathons and writing contests. Grantmaking 50x asks entrants to prototype ways for grantmakers to find, judge and fund more good projects, in tracks for launching, evaluating and distributing.",
+    "credence": "medium",
+    "is_crux": false,
+    "bet_priority": "secondary",
+    "note": "Its contests page lists three past hackathons besides Grantmaking 50x: Middle Powers, Game Night and Ground-Level Governance. The judges for Grantmaking 50x include Austin Chen and Saul Munn of Manifund, Ryan Kidd of MATS and Ben Norman of BlueDot Impact.",
+    "citations": [
+     {
+      "label": "Grantmaking 50x hackathon page, Dec 2026",
+      "url": "https://mangrove.one/hackathon/grantmaking-50x",
+      "quote": "Prototype the interventions that should come next."
+     },
+     {
+      "label": "Grantmaking 50x hackathon page, Dec 2026",
+      "url": "https://mangrove.one/hackathon/grantmaking-50x",
+      "quote": "Distinguish promising solutions from the pool of proposals grantmakers receive"
+     }
+    ],
+    "reuse_concept_id": null,
+    "topic_concept_id": null
+   },
+   {
+    "local_id": "n8",
+    "stage": "outcome",
+    "stance": "active",
+    "title": "Each person doing the AI safety work they fit best",
+    "description": "Success is people moving from caring about AI safety to doing it, placed in whichever craft their strengths fit, whether research, engineering, communications, policy, mentoring or field-building, rather than the most prestigious role.",
+    "credence": "high",
+    "is_crux": false,
+    "bet_priority": null,
+    "note": "From the closing lines of the home page and its section on finding fit through peer feedback over several projects.",
+    "citations": [
+     {
+      "label": "Mangrove home page, read Dec 13, 2026",
+      "url": "https://mangrove.one/",
+      "quote": "The biggest counterfactual impact you can have is not always the role that sounds most prestigious."
+     },
+     {
+      "label": "Mangrove home page, read Dec 13, 2026",
+      "url": "https://mangrove.one/",
+      "quote": "your particular strengths and passions line up with what the field needs."
+     },
+     {
+      "label": "Mangrove home page, read Dec 13, 2026",
+      "url": "https://mangrove.one/",
+      "quote": "From caring about AI safety to creating it."
+     }
+    ],
+    "reuse_concept_id": null,
+    "topic_concept_id": null
+   }
+  ],
+  "edges": [
+   {
+    "source": "n1",
+    "target": "n2",
+    "relation": "leads_to"
+   },
+   {
+    "source": "n1",
+    "target": "n3",
+    "relation": "leads_to"
+   },
+   {
+    "source": "n2",
+    "target": "n4",
+    "relation": "leads_to"
+   },
+   {
+    "source": "n2",
+    "target": "n5",
+    "relation": "leads_to"
+   },
+   {
+    "source": "n3",
+    "target": "n7",
+    "relation": "leads_to"
+   },
+   {
+    "source": "n4",
+    "target": "n6",
+    "relation": "leads_to"
+   },
+   {
+    "source": "n5",
+    "target": "n6",
+    "relation": "leads_to"
+   },
+   {
+    "source": "n6",
+    "target": "n8",
+    "relation": "leads_to"
+   },
+   {
+    "source": "n7",
+    "target": "n8",
+    "relation": "leads_to"
+   }
+  ],
+  "update_criteria": [
+   {
+    "target_local_id": "n6",
+    "trigger": "IF Mangrove members are placed in AI safety roles",
+    "timeframe": null,
+    "pivot_action": "THEN Mangrove says it will name those placements on its site. Until then it reports only what it can count from the platform, such as projects shipped and members.",
+    "status": "watching",
+    "evidence_urls": [
+     "https://mangrove.one/"
+    ]
+   }
+  ],
+  "references": [
+   {
+    "title": "Mangrove home page, \"Join AI Safety by doing\"",
+    "url": "https://mangrove.one/",
+    "note": "Its case in full: the talent bottleneck, the gap after intro courses, and how projects and profiles work."
+   },
+   {
+    "title": "\"Grantmaking 50x\" hackathon, December 11 to 13, 2026",
+    "url": "https://mangrove.one/hackathon/grantmaking-50x",
+    "note": "\"AI safety funding is outgrowing grantmakers. Design interventions to help them keep up.\""
+   },
+   {
+    "title": "Mangrove contests and hackathons",
+    "url": "https://mangrove.one/contests?kind=hackathons",
+    "note": "Lists Grantmaking 50x and three past hackathons."
+   }
+  ]
  }
 ]
