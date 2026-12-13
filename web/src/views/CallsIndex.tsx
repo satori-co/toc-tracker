@@ -6,6 +6,9 @@ import type { ActorCard } from '../types';
 import { CALLS_FUNDER, CALLS_PROGRAM, CALLS_SOURCE_URL, FUNDER_CALLS } from '../data/calls';
 import { callsForTags } from '../lib/calls';
 
+/** One color per group of calls, in the order the funder lists them. */
+const GROUP_COLORS = ['#2563EB', '#7C3AED', '#DC2626', '#0891B2', '#059669', '#D97706', '#DB2777'];
+
 /** Every funder call, with how many people have said they would lead it. */
 export function CallsIndex() {
   const [actors, setActors] = useState<ActorCard[]>([]);
@@ -53,9 +56,17 @@ export function CallsIndex() {
         </p>
       </section>
 
-      {groups.map(({ group, calls }) => (
+      {groups.map(({ group, calls }, gi) => {
+        const color = GROUP_COLORS[gi % GROUP_COLORS.length];
+        return (
         <section key={group} className="mt-8">
-          <h2 className="text-lg font-bold tracking-tight text-[var(--ink-primary)]">{group}</h2>
+          <h2 className="flex items-center gap-2 text-lg font-bold tracking-tight text-[var(--ink-primary)]">
+            <span aria-hidden className="inline-block h-2.5 w-2.5 rounded-[3px]" style={{ background: color }} />
+            {group}
+            <span className="text-xs font-normal text-[var(--ink-muted)]">
+              {calls.length} {calls.length === 1 ? 'call' : 'calls'}
+            </span>
+          </h2>
           <div className="mt-3 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {calls.map((c) => {
               const n = counts.get(c.slug) ?? 0;
@@ -63,7 +74,8 @@ export function CallsIndex() {
                 <Link
                   key={c.slug}
                   to={`/call/${c.slug}`}
-                  className="flex flex-col justify-between rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-4 transition hover:border-[var(--ink-primary)]"
+                  className="flex flex-col justify-between rounded-2xl border border-l-4 border-[var(--border-hairline)] bg-[var(--bg-surface)] p-4 transition hover:border-[var(--ink-primary)]"
+                  style={{ borderLeftColor: color }}
                 >
                   <div>
                     <div className="text-sm font-bold text-[var(--ink-primary)]">{c.name}</div>
@@ -84,7 +96,8 @@ export function CallsIndex() {
             })}
           </div>
         </section>
-      ))}
+        );
+      })}
 
       <p className="mt-10 text-xs text-[var(--ink-muted)]">
         Call names and descriptions are the funder&apos;s own words. A raised hand is a person&apos;s own statement, not
