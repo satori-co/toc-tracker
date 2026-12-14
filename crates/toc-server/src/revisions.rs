@@ -110,7 +110,7 @@ fn initials(name: &str) -> String {
 }
 
 /// Pages we drafted and later took down. A page its owner has claimed is never removed.
-pub const REMOVED_HANDLES: &[&str] = &["marius-hobbhahn"];
+pub const REMOVED_HANDLES: &[&str] = &["marius-hobbhahn", "claim-test"];
 
 pub async fn remove_page(repo: &dyn Repository, handle: &str) -> Result<bool> {
     let Some(actor) = repo.get_actor_by_handle(handle).await? else { return Ok(false) };
