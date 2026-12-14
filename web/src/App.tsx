@@ -43,6 +43,14 @@ export function App() {
 
   async function handleLogout() {
     await api.logout().catch(() => {});
+    // Signing out forgets "Not now", so the waiting-draft pop-up shows again at the next sign-in.
+    try {
+      Object.keys(sessionStorage)
+        .filter((k) => k.startsWith('toc_claim_prompt_dismissed:'))
+        .forEach((k) => sessionStorage.removeItem(k));
+    } catch {
+      // ignore
+    }
     setUser(null);
     setIsAdmin(false);
     setOwnedActors([]);
