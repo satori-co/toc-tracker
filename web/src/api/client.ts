@@ -167,6 +167,13 @@ export const api = {
     });
   },
 
+  /** Read-only: how a page can be claimed by signing in, and whether the current sign-in can. */
+  claimAccess(handle: string) {
+    return apiFetch<{ x_handles: string[]; email: boolean; allowed: boolean }>(
+      `/api/v1/actors/${encodeURIComponent(handle)}/claim-access`
+    );
+  },
+
   /** Read-only: says whether a private claim link still works for this page. Never claims. */
   checkClaimLink(handle: string, claim_token: string) {
     return apiFetch<{ status: ClaimLinkStatus; message: string | null }>(

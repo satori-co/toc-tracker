@@ -102,6 +102,7 @@ pub fn build_router(state: Arc<AppState>) -> Router {
         .route("/actors/{handle}/export", get(export_actor))
         .route("/actors/{handle}/claim", post(claim_actor))
         .route("/actors/{handle}/claim-link/check", post(check_claim_link))
+        .route("/actors/{handle}/claim-access", get(claim_access))
         .route("/admin/actors/{handle}/claim-link", post(admin_create_claim_link))
         .route("/admin/actors/{handle}/unclaim", post(admin_unclaim_actor))
         .route("/actors/{handle}/profile", post(update_actor_profile))
@@ -561,7 +562,7 @@ pub(crate) fn is_admin_user(user: &crate::repo::UserRecord) -> bool {
     let Ok(raw) = std::env::var("ADMIN_X_HANDLES") else {
         return false;
     };
-    let Some(xh) = user.x_handle.as_deref() else {
+    let Some(xh) = user.verified_x_handle() else {
         return false;
     };
     let user_norm = xh.trim().trim_start_matches('@').to_ascii_lowercase();
@@ -787,7 +788,7 @@ async fn create_actor(
             None
         },
         verified_provider: if status == AuthorshipStatus::SelfAuthored {
-            if user.x_handle.is_some() {
+            if user.verified_x_handle().is_some() {
                 Some("x".into())
             } else if user.github_handle.is_some() {
                 Some("github".into())
@@ -800,7 +801,7 @@ async fn create_actor(
             None
         },
         verified_handle: if status == AuthorshipStatus::SelfAuthored {
-            user.x_handle.clone().or_else(|| user.github_handle.clone())
+            user.verified_x_handle().map(str::to_string).or_else(|| user.github_handle.clone())
         } else {
             None
         },
@@ -985,56 +986,69 @@ async fn claim_actor(
         return Ok(Json(claimed));
     }
 
-    // In production (https://), prevent profile hijacking by requiring a verified handle match (or admin).
+    // In production (https://), prevent profile hijacking: the sign-in must be one linked to this
+    // page (an X handle, or the email address the request was sent to), or an admin.
     let is_prod = state.public_base_url.starts_with("https://");
-    if is_prod && !is_admin_user(&user) {
-        let expected = actor
-            .verified_handle
-            .as_deref()
-            .map(|h| h.trim().trim_start_matches('@').to_ascii_lowercase());
-        let actual = user
-            .x_handle
-            .as_deref()
-            .or(user.github_handle.as_deref())
-            .map(|h| h.trim().trim_start_matches('@').to_ascii_lowercase());
-
-        match (expected, actual) {
-            (Some(exp), Some(act)) if exp == act => {}
-            (Some(exp), _) => {
-                return Err((
-                    StatusCode::FORBIDDEN,
-                    format!("To claim this profile automatically, sign in with X as @{exp}."),
-                ));
-            }
-            (None, _) => {
-                return Err((
-                    StatusCode::FORBIDDEN,
-                    "This profile doesn't have an automatic X handle linked yet — open a verification request on GitHub or DM the maintainer to claim it.".into(),
-                ));
-            }
-        }
+    let ways = crate::claim_access::ways_for(&actor);
+    let matched = ways.matched(&user);
+    if is_prod && !is_admin_user(&user) && matched.is_none() {
+        return Err((StatusCode::FORBIDDEN, ways.how_to()));
     }
 
     actor.authorship_status = AuthorshipStatus::Claimed;
     actor.owner_user_id = Some(user.id.clone());
     actor.arweave_pubkey = Some(user.arweave_pubkey.clone());
-    actor.verified_provider = Some(if user.x_handle.is_some() {
-        "x".into()
-    } else if user.github_handle.is_some() {
-        "github".into()
-    } else if user.google_user_id.is_some() {
-        "google".into()
+    if matched == Some("email") {
+        actor.verified_provider = Some("email".into());
     } else {
-        "email".into()
-    });
-    actor.verified_handle = user
-        .x_handle
-        .clone()
-        .or_else(|| user.github_handle.clone())
-        .or(actor.verified_handle);
+        actor.verified_provider = Some(if user.verified_x_handle().is_some() {
+            "x".into()
+        } else if user.github_handle.is_some() {
+            "github".into()
+        } else if user.google_user_id.is_some() {
+            "google".into()
+        } else {
+            "email".into()
+        });
+        actor.verified_handle = user
+            .verified_x_handle()
+            .map(str::to_string)
+            .or_else(|| user.github_handle.clone())
+            .or(actor.verified_handle);
+    }
 
     let updated = state.repo.upsert_actor(actor).await.map_err(internal_err)?;
     Ok(Json(updated))
+}
+
+#[derive(Serialize)]
+struct ClaimAccessResponse {
+    /// X handles (no @) that may claim this page.
+    x_handles: Vec<String>,
+    /// True when an email address is on file for this page. The address itself is never sent.
+    email: bool,
+    /// True when the current sign-in may claim this page.
+    allowed: bool,
+}
+
+/// Read-only: how this page can be claimed, and whether the current sign-in can. Never claims.
+async fn claim_access(
+    State(state): State<Arc<AppState>>,
+    headers: HeaderMap,
+    Path(handle): Path<String>,
+) -> Result<Json<ClaimAccessResponse>, (StatusCode, String)> {
+    let actor = state
+        .repo
+        .get_actor_by_handle(&handle)
+        .await
+        .map_err(internal_err)?
+        .ok_or((StatusCode::NOT_FOUND, "Actor not found".into()))?;
+    let ways = crate::claim_access::ways_for(&actor);
+    let allowed = match auth::current_user(&state, &headers).await {
+        Some(u) => is_admin_user(&u) || ways.matched(&u).is_some(),
+        None => false,
+    };
+    Ok(Json(ClaimAccessResponse { email: ways.has_email(), x_handles: ways.x_handles, allowed }))
 }
 
 // ---------------------------------------------------------------------------
@@ -1101,7 +1115,7 @@ async fn claim_with_link(
     claimed.owner_user_id = Some(user.id.clone());
     claimed.arweave_pubkey = Some(user.arweave_pubkey.clone());
     claimed.verified_provider = Some("claim_link".into());
-    claimed.verified_handle = user.x_handle.clone().or_else(|| user.github_handle.clone());
+    claimed.verified_handle = user.verified_x_handle().map(str::to_string).or_else(|| user.github_handle.clone());
 
     let ok = state
         .repo
@@ -2852,6 +2866,93 @@ mod claim_link_tests {
         let (page3, _) = two_drafts(&state).await;
         let (status, _, _) = claim(&state, &google2, &page3.handle, Some("")).await;
         assert_eq!(status, StatusCode::FORBIDDEN);
+    }
+
+    /// Sign in the way the email link does: an address, no X account.
+    async fn sign_in_email(state: &AppState, email: &str, typed_x: Option<&str>) -> String {
+        let id = format!("usr_{}", uuid::Uuid::new_v4().simple());
+        let user = UserRecord {
+            id: id.clone(),
+            email: Some(email.into()),
+            x_user_id: None,
+            x_handle: typed_x.map(str::to_string),
+            github_user_id: None,
+            github_handle: None,
+            google_user_id: None,
+            display_name: "Email Person".into(),
+            arweave_pubkey: format!("pk_{id}"),
+            encrypted_key_blob: "blob".into(),
+            created_at: Utc::now(),
+        };
+        state.repo.upsert_user(user).await.unwrap();
+        let token = format!("tok_{id}");
+        state
+            .repo
+            .create_session(&id, &auth::hash_token(&token), Utc::now() + chrono::Duration::days(1))
+            .await
+            .unwrap();
+        format!("toc_session={token}")
+    }
+
+    #[tokio::test]
+    async fn the_invited_email_address_can_claim_and_others_cannot() {
+        use crate::claim_access::{TEST_EMAIL, TEST_PAGE};
+        let state = prod_state().await;
+        let page = actor(&state, TEST_PAGE).await;
+        assert!(page.verified_handle.is_none());
+
+        // Signed out: the page says how to claim, and never shows the address.
+        let (_, json, text) = call(&state, "GET", &format!("/api/v1/actors/{TEST_PAGE}/claim-access"), None, serde_json::Value::Null).await;
+        assert_eq!(json["email"], true, "{text}");
+        assert_eq!(json["allowed"], false);
+        assert_eq!(json["x_handles"][0], "extra_claimer");
+        assert!(!text.contains("example.test"));
+
+        // A different address: refused, with the way in spelled out.
+        let stranger = sign_in_email(&state, "stranger@example.test", None).await;
+        let (status, _, text) = claim(&state, &stranger, TEST_PAGE, None).await;
+        assert_eq!(status, StatusCode::FORBIDDEN);
+        assert!(text.contains("sign in with X as @extra_claimer, or with the email address we wrote to you at"), "{text}");
+
+        // The invited address, any capitalization: claims.
+        let invited = sign_in_email(&state, &TEST_EMAIL.to_uppercase(), None).await;
+        let (_, json, _) = call(&state, "GET", &format!("/api/v1/actors/{TEST_PAGE}/claim-access"), Some(&invited), serde_json::Value::Null).await;
+        assert_eq!(json["allowed"], true);
+        let (status, json, text) = claim(&state, &invited, TEST_PAGE, None).await;
+        assert_eq!(status, StatusCode::OK, "{text}");
+        assert_eq!(json["authorship_status"], "claimed");
+        assert_eq!(json["verified_provider"], "email");
+
+        // Nobody else can take it afterwards.
+        let (status, _, _) = claim(&state, &stranger, TEST_PAGE, None).await;
+        assert_eq!(status, StatusCode::CONFLICT);
+    }
+
+    #[tokio::test]
+    async fn an_extra_x_handle_can_claim() {
+        let state = prod_state().await;
+        let (_, x_user) = sign_in(&state, Some("@extra_claimer"), false).await;
+        let (status, json, text) = claim(&state, &x_user, crate::claim_access::TEST_PAGE, None).await;
+        assert_eq!(status, StatusCode::OK, "{text}");
+        assert_eq!(json["verified_provider"], "x");
+    }
+
+    #[tokio::test]
+    async fn a_typed_x_handle_grants_nothing() {
+        let state = prod_state().await;
+        let (page, _) = two_drafts(&state).await;
+        let expected = page.verified_handle.clone().unwrap();
+
+        // An email sign-in that typed the page's X handle, or an admin's, into the form.
+        let faker = sign_in_email(&state, "faker@example.test", Some(&expected)).await;
+        let (status, _, _) = claim(&state, &faker, &page.handle, None).await;
+        assert_eq!(status, StatusCode::FORBIDDEN);
+        let fake_admin = sign_in_email(&state, "faker2@example.test", Some(ADMIN_HANDLE)).await;
+        let (status, _, _) = claim(&state, &fake_admin, &page.handle, None).await;
+        assert_eq!(status, StatusCode::FORBIDDEN);
+        let (status, _, _) =
+            call(&state, "POST", &format!("/api/v1/admin/actors/{}/claim-link", page.handle), Some(&fake_admin), serde_json::json!({})).await;
+        assert_ne!(status, StatusCode::OK);
     }
 
     #[tokio::test]

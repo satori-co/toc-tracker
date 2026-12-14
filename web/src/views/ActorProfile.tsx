@@ -113,6 +113,23 @@ export function ActorProfile({ user, isAdmin = false, onOpenAuth }: ActorProfile
   const [copiedMd, setCopiedMd] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  // Which sign-ins can claim this page (X handles, and whether an email address is on file)
+  const [claimAccess, setClaimAccess] = useState<{ x_handles: string[]; email: boolean; allowed: boolean } | null>(null);
+  useEffect(() => {
+    let cancelled = false;
+    setClaimAccess(null);
+    if (!handle) return;
+    api
+      .claimAccess(handle)
+      .then((res) => {
+        if (!cancelled) setClaimAccess(res);
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [handle, user?.id]);
+
   // Private claim link state
   const [claimToken, setClaimToken] = useState<string | null>(null);
   const [claimLinkStatus, setClaimLinkStatus] = useState<ClaimLinkStatus | 'checking' | null>(null);
@@ -349,13 +366,16 @@ export function ActorProfile({ user, isAdmin = false, onOpenAuth }: ActorProfile
   const essayBody = essaySplit.rest;
   const refLinks = actor.references ?? [];
 
-  // Who can claim: the server only accepts a sign-in whose X (or GitHub) handle matches the
-  // handle stored on the profile. Say so before the person starts building, not at publish.
+  // Who can claim: the server accepts a sign-in linked to this page, either one of its X handles
+  // or the email address the request was sent to. Say so before the person starts building.
   const normHandle = (h?: string | null) => (h ?? '').trim().replace(/^@/, '').toLowerCase();
-  const expectedClaimHandle = normHandle(actor.verified_handle);
-  const signedInHandles = [normHandle(user?.x_handle), normHandle(user?.github_handle)].filter(Boolean);
-  const claimHandleMatches = Boolean(expectedClaimHandle) && signedInHandles.includes(expectedClaimHandle);
-  const canStartClaim = isAdmin || !user || claimHandleMatches;
+  const claimXHandles = claimAccess?.x_handles ?? [normHandle(actor.verified_handle)].filter(Boolean);
+  const claimByEmail = Boolean(claimAccess?.email);
+  const claimHasWay = claimXHandles.length > 0 || claimByEmail;
+  const claimXText = claimXHandles.map((h) => `@${h}`).join(' or ');
+  const signedInX = normHandle(user?.x_handle);
+  const claimAllowed = claimAccess ? claimAccess.allowed : Boolean(signedInX) && claimXHandles.includes(signedInX);
+  const canStartClaim = isAdmin || !user || claimAllowed;
   const claimRequestUrl = githubIssueUrl(
     `Claim request: ${actor.display_name}`,
     `I am ${actor.display_name} and would like to claim https://toctracker.com/a/${actor.handle}.\n\nA link that shows this is me (personal site, X profile, or work page):\n\n`
@@ -1456,27 +1476,35 @@ export function ActorProfile({ user, isAdmin = false, onOpenAuth }: ActorProfile
               </div>
             ) : (
             <>
-            {expectedClaimHandle ? (
+            {claimHasWay ? (
               <p className="mt-1.5 text-xs leading-relaxed text-[var(--ink-secondary)]">
-                To claim this profile, sign in with X as <strong>@{expectedClaimHandle}</strong>. Your edits
-                publish as a new version under your name.
+                To claim this page, sign in with{' '}
+                {claimXHandles.length > 0 && (
+                  <>
+                    X as <strong>{claimXText}</strong>
+                  </>
+                )}
+                {claimXHandles.length > 0 && claimByEmail && ', or with '}
+                {claimByEmail && <>the email address we wrote to you at</>}. Your edits publish as a new version
+                under your name.
               </p>
             ) : (
               <p className="mt-1.5 text-xs leading-relaxed text-[var(--ink-secondary)]">
-                This profile is not linked to an account yet, so a maintainer verifies claims by hand. Send a
+                This page is not linked to a sign-in yet, so a maintainer verifies claims by hand. Send a
                 request and we will link it to your account.
               </p>
             )}
-            {user && expectedClaimHandle && !claimHandleMatches && !isAdmin && (
+            {user && claimHasWay && !claimAllowed && !isAdmin && (
               <p className="mt-3 rounded-lg bg-rose-50 px-3 py-2 text-xs font-medium text-rose-700">
-                {signedInHandles.length > 0
-                  ? `You are signed in as @${signedInHandles[0]}.`
-                  : 'You are signed in without an X account.'}{' '}
-                Only @{expectedClaimHandle} can claim this profile. If that is you under a different handle, send a
+                You are signed in as {signedInX ? `@${signedInX}` : (user.email ?? user.display_name)}, which is not
+                linked to this page. Sign out and sign in again
+                {claimXHandles.length > 0 ? ` with X as ${claimXText}` : ''}
+                {claimXHandles.length > 0 && claimByEmail ? ', or' : ''}
+                {claimByEmail ? ' with the email address we wrote to you at' : ''}. If that does not work, send a
                 claim request below.
               </p>
             )}
-            {canStartClaim && (expectedClaimHandle || isAdmin) ? (
+            {canStartClaim && (claimHasWay || isAdmin) ? (
             <div className="mt-4 space-y-2.5">
               <button
                 onClick={() => handleClaimChoice('augment')}

@@ -24,6 +24,17 @@ pub struct UserRecord {
     pub created_at: DateTime<Utc>,
 }
 
+impl UserRecord {
+    /// The X handle, only when it came from signing in with X. A handle typed into the email
+    /// sign-in form is not proof of anything and must never grant access.
+    pub fn verified_x_handle(&self) -> Option<&str> {
+        match (&self.x_user_id, &self.x_handle) {
+            (Some(id), Some(h)) if !id.trim().is_empty() && !h.trim().is_empty() => Some(h.as_str()),
+            _ => None,
+        }
+    }
+}
+
 /// A private, one-time link that lets a person claim one page with any sign-in.
 /// Only the SHA-256 of the token is stored.
 #[derive(Debug, Clone)]

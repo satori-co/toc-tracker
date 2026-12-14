@@ -1,0 +1,177 @@
+{
+ "80000-hours": {
+  "email_sha256": [
+   "e37bb8b5b97a8c561de865e57e16cf22e0c0c51aa625ec6c905fc4df982ac3a8"
+  ]
+ },
+ "ai-futures-project": {
+  "email_sha256": [
+   "355c0f6a77e877338819c8b60def49570e3d7e437794814cfbf44f271788049b"
+  ]
+ },
+ "alignment-research-center": {
+  "email_sha256": [
+   "3946ad0d608e9a28b384ac3853ec379747aedaf07a5275145487c29fbcd6ce27"
+  ]
+ },
+ "apollo-research": {
+  "email_sha256": [
+   "8378e957c49b23fdaea9aa20f906aa389c6b958fe20a3d5f30a2f52fd2da3e2b"
+  ]
+ },
+ "bluedot-impact": {
+  "email_sha256": [
+   "d90c5236d9f76aaf4e361acff584dc1dc1b0dd035a86c585413f052bbe0b63d4"
+  ]
+ },
+ "buck-shlegeris-redwood": {
+  "email_sha256": [
+   "685382a218d9d8a26d55a8a87d1672282e3a31c2a9b9222da0d47efabba8984f"
+  ]
+ },
+ "catalyze-impact": {
+  "email_sha256": [
+   "7054661cc5ee010cdef0b18fa82c701e1ffaabe9db14b1627c9276c960ec1aef"
+  ]
+ },
+ "center-for-ai-safety": {
+  "email_sha256": [
+   "12c93efc023d39524aa33c17aecaa6314d257a41243cadbe43891703903d6989"
+  ]
+ },
+ "constellation": {
+  "email_sha256": [
+   "39e54f3ab8091f3329ac9f5dda5f3a0093bb9296e7715c99758ee44728c66d25"
+  ]
+ },
+ "dan-hendrycks": {
+  "email_sha256": [
+   "014a8aec508c8502f74079044d34852b0da44d80a092b1f99b1e7e3f798c8c9d"
+  ]
+ },
+ "daniel-kokotajlo": {
+  "email_sha256": [
+   "5d26162c893ff52ae42d4e56541c86586e36dd60c0e539f260add67f3f95fde7"
+  ]
+ },
+ "eli-lifland": {
+  "email_sha256": [
+   "d9691c035ca072fa9793019ffa783eddd539f84c21315bd5f1f15e03bdc4e33d"
+  ]
+ },
+ "eliezer-yudkowsky": {
+  "email_sha256": [
+   "0acf98df4266685473e14ca7244ec1ba9b3577a4966251a3e48221065e30b9c0"
+  ]
+ },
+ "epoch-ai": {
+  "email_sha256": [
+   "1df17390ecf614d9b55c715f196ef3637b7f3d50d30ffb4cc75a4daf65ebbfa0"
+  ]
+ },
+ "ethan-mollick": {
+  "email_sha256": [
+   "a517ada25c98b3b97d22fe3f70aa097fe29e93ac5de20625d0fa2e9e9f022aa8"
+  ]
+ },
+ "far-ai": {
+  "email_sha256": [
+   "4223af89515d378587f08de7399b3b7ec8dddcad8a3dc22daaa75f8cd7e183b8"
+  ]
+ },
+ "forethought": {
+  "email_sha256": [
+   "65f43881a40512151dcf6cadf4f21cdc563ed8cf69bee963cbe4d3716dca6710"
+  ]
+ },
+ "future-of-life-institute": {
+  "email_sha256": [
+   "47661e1f8e642158aeb690fce9e1a2570804f73a08095d234853490a3d041df3"
+  ]
+ },
+ "goodfire": {
+  "email_sha256": [
+   "6c5bdd6e7e7fc8fe981e8601d22a75c512a7087c38431acf52f025c11b7232b5"
+  ]
+ },
+ "govai": {
+  "email_sha256": [
+   "50e8341fd3fe06966930abc4c92ba2ad4faf452062cc7486b31c8ad72221cf35"
+  ]
+ },
+ "kevin-esvelt": {
+  "email_sha256": [
+   "ed3bec1728f4d2d3b1c6cd920548eaa27350d864bc463266784bed5ab9e721ec"
+  ]
+ },
+ "lawzero": {
+  "email_sha256": [
+   "c40b7a303edd091a44daf846268592f1278d885153db52e1a9fd1ccb6c57f115"
+  ]
+ },
+ "lennart-heim": {
+  "email_sha256": [
+   "272e6bb36a0ec42cd28085c8b5e9df07c49632475aa54c405db3df9a62193a87"
+  ]
+ },
+ "lightcone-infrastructure": {
+  "email_sha256": [
+   "479491050879aa4b0f79ca8ca1333c07b17cb9d9c3fbc641ac57dd04fa2d1727"
+  ]
+ },
+ "longview-philanthropy": {
+  "email_sha256": [
+   "9d0dc887b98daadcd21e466eac94475a36c3f83b2e5905cef0db3d3f3048ee57"
+  ]
+ },
+ "mats-ryan-kidd": {
+  "email_sha256": [
+   "543f44997d8ba20e7f9e63c7a403855dfcc81b1125410fafef049d50bdc16e56"
+  ]
+ },
+ "michael-dickens": {
+  "email_sha256": [
+   "a5de9d3556b460a5ee3eb04e02741af95e3e1879eeb4f2973376bbc2614a16a3"
+  ]
+ },
+ "miri-nate-soares": {
+  "email_sha256": [
+   "0ad554b3307a158ba3872aaf74d74e3e24b33101b36f5f904cdce146681c4ed2"
+  ]
+ },
+ "neel-nanda": {
+  "email_sha256": [
+   "0d8aa2a4625aca6986fe5def7a37eb12221e21e5902bb0d3c0efe70c01b485ce"
+  ]
+ },
+ "palisade-research": {
+  "email_sha256": [
+   "ea1359befe9bbffa2930518d708e748ca386af882ca5fbc17a38f15356174dc1"
+  ]
+ },
+ "pauseai": {
+  "email_sha256": [
+   "774b8e2f89f651a33faad4394850b0dcc86fdfb8198874a6e83f0f0119b877a7"
+  ]
+ },
+ "steven-byrnes": {
+  "email_sha256": [
+   "bd3c1a3c1aab4ea05111a22f55de8c4bdc48e7ded8460a81fccf8d774f2e2bc9"
+  ]
+ },
+ "transluce": {
+  "email_sha256": [
+   "4e5d6cd11e017ce65d354995f92c6f4ebcb7f8f624f65b42d3905765d77ff85b"
+  ]
+ },
+ "uk-ai-security-institute": {
+  "email_sha256": [
+   "483d1d895fcd18109ec06b3c0303a35d629a35d4246f57bfaf9e95ead590f4b1"
+  ]
+ },
+ "yoshua-bengio": {
+  "email_sha256": [
+   "3d4dc2c93681f74ace7c54a09e5d74f15329f94f8a7874cb0b9d7db8560b709b"
+  ]
+ }
+}

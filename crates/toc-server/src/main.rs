@@ -2,6 +2,7 @@ mod ai;
 mod auth;
 mod og;
 mod repo;
+mod claim_access;
 mod revisions;
 mod routes;
 
