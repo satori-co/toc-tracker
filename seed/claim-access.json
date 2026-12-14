@@ -10,16 +10,25 @@
   ]
  },
  "alignment-research-center": {
+  "x": [
+   "JacobHHilton"
+  ],
   "email_sha256": [
    "3946ad0d608e9a28b384ac3853ec379747aedaf07a5275145487c29fbcd6ce27"
   ]
  },
  "apollo-research": {
+  "x": [
+   "MariusHobbhahn"
+  ],
   "email_sha256": [
    "8378e957c49b23fdaea9aa20f906aa389c6b958fe20a3d5f30a2f52fd2da3e2b"
   ]
  },
  "bluedot-impact": {
+  "x": [
+   "dewierwan_"
+  ],
   "email_sha256": [
    "d90c5236d9f76aaf4e361acff584dc1dc1b0dd035a86c585413f052bbe0b63d4"
   ]
@@ -65,6 +74,9 @@
   ]
  },
  "epoch-ai": {
+  "x": [
+   "Jsevillamol"
+  ],
   "email_sha256": [
    "1df17390ecf614d9b55c715f196ef3637b7f3d50d30ffb4cc75a4daf65ebbfa0"
   ]
@@ -75,6 +87,9 @@
   ]
  },
  "far-ai": {
+  "x": [
+   "ARGleave"
+  ],
   "email_sha256": [
    "4223af89515d378587f08de7399b3b7ec8dddcad8a3dc22daaa75f8cd7e183b8"
   ]
@@ -124,9 +139,19 @@
    "9d0dc887b98daadcd21e466eac94475a36c3f83b2e5905cef0db3d3f3048ee57"
   ]
  },
+ "luke-drago-rudolf-laine": {
+  "x": [
+   "LRudL_"
+  ]
+ },
  "mats-ryan-kidd": {
   "email_sha256": [
    "543f44997d8ba20e7f9e63c7a403855dfcc81b1125410fafef049d50bdc16e56"
+  ]
+ },
+ "metr-beth-barnes": {
+  "x": [
+   "ChrisPainterYup"
   ]
  },
  "michael-dickens": {
@@ -135,6 +160,9 @@
   ]
  },
  "miri-nate-soares": {
+  "x": [
+   "robbensinger"
+  ],
   "email_sha256": [
    "0ad554b3307a158ba3872aaf74d74e3e24b33101b36f5f904cdce146681c4ed2"
   ]
@@ -145,11 +173,17 @@
   ]
  },
  "palisade-research": {
+  "x": [
+   "JeffLadish"
+  ],
   "email_sha256": [
    "ea1359befe9bbffa2930518d708e748ca386af882ca5fbc17a38f15356174dc1"
   ]
  },
  "pauseai": {
+  "x": [
+   "FournesMaxime"
+  ],
   "email_sha256": [
    "774b8e2f89f651a33faad4394850b0dcc86fdfb8198874a6e83f0f0119b877a7"
   ]
@@ -160,6 +194,9 @@
   ]
  },
  "transluce": {
+  "x": [
+   "JacobSteinhardt"
+  ],
   "email_sha256": [
    "4e5d6cd11e017ce65d354995f92c6f4ebcb7f8f624f65b42d3905765d77ff85b"
   ]
