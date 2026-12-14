@@ -283,7 +283,7 @@ pub async fn dev_email_login(
         return (
             StatusCode::FORBIDDEN,
             HeaderMap::new(),
-            Json(serde_json::json!({ "error": "Passwordless dev sign-in is disabled in production. Use Google, X, GitHub, or Email Magic Link." })),
+            Json(serde_json::json!({ "error": "Passwordless dev sign-in is disabled in production. Use X, GitHub, or an email sign-in link." })),
         );
     }
     if !state.rate_limiter.check("auth", &headers_in, 20, 600) {
@@ -381,19 +381,19 @@ pub async fn request_magic_link(
     if !state.rate_limiter.check("magic_link", &headers_in, 10, 600) {
         return (
             StatusCode::TOO_MANY_REQUESTS,
-            Json(serde_json::json!({ "error": "Too many magic link requests. Please wait a few minutes." })),
+            Json(serde_json::json!({ "error": "Too many sign-in link requests. Please wait a few minutes." })),
         );
     }
     let Ok(api_key) = std::env::var("RESEND_API_KEY") else {
         return (
             StatusCode::SERVICE_UNAVAILABLE,
-            Json(serde_json::json!({ "error": "Email magic links are not configured on this server." })),
+            Json(serde_json::json!({ "error": "Email sign-in links are not set up on this server." })),
         );
     };
     if api_key.trim().is_empty() {
         return (
             StatusCode::SERVICE_UNAVAILABLE,
-            Json(serde_json::json!({ "error": "Email magic links are not configured on this server." })),
+            Json(serde_json::json!({ "error": "Email sign-in links are not set up on this server." })),
         );
     }
 
@@ -445,7 +445,7 @@ pub async fn request_magic_link(
     match send_res {
         Ok(r) if r.status().is_success() => (
             StatusCode::OK,
-            Json(serde_json::json!({ "ok": true, "message": "Check your inbox for a 1-click sign-in link." })),
+            Json(serde_json::json!({ "ok": true, "message": "Check your inbox for a sign-in link. It works for 15 minutes." })),
         ),
         _ => (
             StatusCode::BAD_GATEWAY,
