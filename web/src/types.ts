@@ -386,6 +386,7 @@ export interface LiveMatchResponse {
 export interface OwnedActorLink {
   handle: string;
   display_name: string;
+  kind?: 'individual' | 'organization' | string;
 }
 
 export interface EpistemicCheckItem {

@@ -204,6 +204,7 @@ pub struct DevLoginRequest {
 pub struct OwnedActorLink {
     pub handle: String,
     pub display_name: String,
+    pub kind: toc_core::model::ActorKind,
 }
 
 #[derive(Serialize)]
@@ -249,12 +250,12 @@ pub async fn get_me(
     if let Some(ref u) = user {
         for a in state.repo.list_actors().await.unwrap_or_default() {
             if a.owner_user_id.as_deref() == Some(u.id.as_str()) {
-                owned_actors.push(OwnedActorLink { handle: a.handle, display_name: a.display_name });
+                owned_actors.push(OwnedActorLink { handle: a.handle, display_name: a.display_name, kind: a.kind });
             } else if a.authorship_status == toc_core::model::AuthorshipStatus::CommunityDraft
                 && a.owner_user_id.is_none()
                 && crate::claim_access::ways_for(&a).matched(u).is_some()
             {
-                claimable_actors.push(OwnedActorLink { handle: a.handle, display_name: a.display_name });
+                claimable_actors.push(OwnedActorLink { handle: a.handle, display_name: a.display_name, kind: a.kind });
             }
         }
     }
