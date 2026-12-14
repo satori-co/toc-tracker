@@ -4,6 +4,7 @@ import { api } from './api/client';
 import type { OwnedActorLink, PublicUser } from './types';
 import { TopNav } from './components/TopNav';
 import { AuthModal } from './components/AuthModal';
+import { ClaimPrompt } from './components/ClaimPrompt';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { ExploreHome } from './views/ExploreHome';
 import { ActorProfile } from './views/ActorProfile';
@@ -21,6 +22,7 @@ export function App() {
   const [user, setUser] = useState<PublicUser | null>(null);
   const [isAdmin, setIsAdmin] = useState(false);
   const [ownedActors, setOwnedActors] = useState<OwnedActorLink[]>([]);
+  const [claimablePages, setClaimablePages] = useState<OwnedActorLink[]>([]);
   const [authOpen, setAuthOpen] = useState(false);
 
   const refreshMe = useCallback(() => {
@@ -30,6 +32,7 @@ export function App() {
         setUser(res.user ?? null);
         setIsAdmin(Boolean(res.is_admin));
         setOwnedActors(res.owned_actors ?? []);
+        setClaimablePages(res.user ? (res.claimable_actors ?? []) : []);
       })
       .catch(() => {});
   }, []);
@@ -43,6 +46,7 @@ export function App() {
     setUser(null);
     setIsAdmin(false);
     setOwnedActors([]);
+    setClaimablePages([]);
   }
 
   return (
@@ -54,6 +58,7 @@ export function App() {
           onOpenAuth={() => setAuthOpen(true)}
           onLogout={handleLogout}
         />
+        <ClaimPrompt pages={claimablePages} />
         <ErrorBoundary>
           <Routes>
             <Route path="/" element={<ExploreHome />} />

@@ -276,6 +276,7 @@ export const api = {
       is_admin?: boolean;
       user?: PublicUser | null;
       owned_actors: OwnedActorLink[];
+      claimable_actors?: OwnedActorLink[];
     }>('/api/v1/me');
   },
 

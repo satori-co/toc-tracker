@@ -160,6 +160,16 @@ export function ActorProfile({ user, isAdmin = false, onOpenAuth }: ActorProfile
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [handle]);
 
+  // ?review=1 (from the prompt shown after sign-in) opens the claim box on an unclaimed page.
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('review') !== '1') return;
+    params.delete('review');
+    const qs = params.toString();
+    window.history.replaceState(null, '', window.location.pathname + (qs ? `?${qs}` : '') + window.location.hash);
+    setClaimModalOpen(true);
+  }, [handle]);
+
   // Pick up ?claim=<token>: store it, take it out of the address bar, open the claim box.
   // Opening the link never claims. The person has to press the button.
   useEffect(() => {

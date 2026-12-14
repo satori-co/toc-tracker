@@ -2918,9 +2918,18 @@ mod claim_link_tests {
         let invited = sign_in_email(&state, &TEST_EMAIL.to_uppercase(), None).await;
         let (_, json, _) = call(&state, "GET", &format!("/api/v1/actors/{TEST_PAGE}/claim-access"), Some(&invited), serde_json::Value::Null).await;
         assert_eq!(json["allowed"], true);
+        // After sign-in the site can tell them a draft is waiting; a stranger is told nothing.
+        let (_, me, _) = call(&state, "GET", "/api/v1/me", Some(&invited), serde_json::Value::Null).await;
+        assert_eq!(me["claimable_actors"][0]["handle"], TEST_PAGE);
+        let (_, me, _) = call(&state, "GET", "/api/v1/me", Some(&stranger), serde_json::Value::Null).await;
+        assert_eq!(me["claimable_actors"].as_array().unwrap().len(), 0);
+
         let (status, json, text) = claim(&state, &invited, TEST_PAGE, None).await;
         assert_eq!(status, StatusCode::OK, "{text}");
         assert_eq!(json["authorship_status"], "claimed");
+        let (_, me, _) = call(&state, "GET", "/api/v1/me", Some(&invited), serde_json::Value::Null).await;
+        assert_eq!(me["claimable_actors"].as_array().unwrap().len(), 0);
+        assert_eq!(me["owned_actors"][0]["handle"], TEST_PAGE);
         assert_eq!(json["verified_provider"], "email");
 
         // Nobody else can take it afterwards.
