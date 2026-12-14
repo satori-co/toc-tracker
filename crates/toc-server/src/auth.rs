@@ -69,7 +69,6 @@ impl OAuthStateStore {
 pub struct PendingMagicLink {
     pub email: String,
     pub display_name: Option<String>,
-    pub x_handle: Option<String>,
     pub redirect_after: String,
     pub expires_at: DateTime<Utc>,
 }
@@ -313,7 +312,8 @@ pub async fn dev_email_login(
             let rec = UserRecord {
                 id: format!("usr_{}", uuid::Uuid::new_v4().simple()),
                 email: Some(email),
-                x_user_id: None,
+                // Local development only: treat the typed handle as if X had confirmed it.
+                x_user_id: req.x_handle.as_deref().map(str::trim).filter(|s| !s.is_empty()).map(|h| format!("dev_{h}")),
                 x_handle: req.x_handle.filter(|s| !s.trim().is_empty()),
                 github_user_id: None,
                 github_handle: None,
@@ -364,6 +364,8 @@ pub async fn dev_email_login(
 pub struct MagicLinkRequest {
     pub email: String,
     pub display_name: Option<String>,
+    /// Accepted for older clients and ignored: a typed handle is not verified.
+    #[allow(dead_code)]
     pub x_handle: Option<String>,
     pub next: Option<String>,
 }
@@ -408,7 +410,6 @@ pub async fn request_magic_link(
         PendingMagicLink {
             email: email.clone(),
             display_name: req.display_name.filter(|s| !s.trim().is_empty()),
-            x_handle: req.x_handle.filter(|s| !s.trim().is_empty()),
             redirect_after: sanitize_redirect_path(req.next),
             expires_at: Utc::now() + Duration::minutes(15),
         },
@@ -478,7 +479,8 @@ pub async fn magic_link_callback(
                 id: format!("usr_{}", uuid::Uuid::new_v4().simple()),
                 email: Some(pending.email),
                 x_user_id: None,
-                x_handle: pending.x_handle,
+                // A handle typed into the form is not verified, so it is not stored.
+                x_handle: None,
                 github_user_id: None,
                 github_handle: None,
                 google_user_id: None,
