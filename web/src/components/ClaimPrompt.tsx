@@ -44,14 +44,14 @@ export function ClaimPrompt({ pages }: { pages: OwnedActorLink[] }) {
         className="w-full max-w-md rounded-2xl border border-[var(--border-hairline)] bg-[var(--bg-surface)] p-6 shadow-xl"
       >
         <div className="flex items-start justify-between gap-3">
-          <h3 className="text-base font-bold text-[var(--ink-primary)]">We drafted a page for {page.kind === 'individual' ? 'you' : page.display_name}
+          <h3 className="text-base font-bold text-[var(--ink-primary)]">We drafted a page for {page.kind === 'individual' ? 'you' : page.display_name}!
           </h3>
           <button type="button" aria-label="Close" onClick={close} className="rounded p-1 hover:bg-[var(--bg-subtle)]">
             <X className="h-4 w-4" />
           </button>
         </div>
         <p className="mt-2 text-sm leading-relaxed text-[var(--ink-secondary)]">
-          We wrote it from public writing and marked it as not yet reviewed.
+          It&apos;s based on public writing and marked as not yet reviewed.
         </p>
         <button
           type="button"
