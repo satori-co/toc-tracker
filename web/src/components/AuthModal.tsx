@@ -164,7 +164,7 @@ export function AuthModal({ open, onClose, onSuccess }: AuthModalProps) {
           <div className="mt-4 rounded-xl border border-emerald-200 bg-emerald-50 p-4 text-xs text-emerald-950">
             <div className="flex items-center gap-2 font-semibold">
               <CheckCircle2 className="h-4 w-4 text-emerald-700" />
-              Magic link sent
+              Sign-in link sent
             </div>
             <p className="mt-1 leading-relaxed text-emerald-900">{magicSent}</p>
           </div>
@@ -215,7 +215,7 @@ export function AuthModal({ open, onClose, onSuccess }: AuthModalProps) {
               {loading
                 ? 'Sending…'
                 : providers.magic_link_enabled
-                  ? 'Email magic sign-in link'
+                  ? 'Email me a sign-in link'
                   : 'Continue'}
             </button>
           </form>
