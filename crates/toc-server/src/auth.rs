@@ -212,6 +212,8 @@ pub struct MeResponse {
     pub is_admin: bool,
     pub user: Option<PublicUser>,
     pub owned_actors: Vec<OwnedActorLink>,
+    /// Unclaimed drafts this sign-in is linked to and may claim.
+    pub claimable_actors: Vec<OwnedActorLink>,
 }
 
 #[derive(Serialize)]
@@ -242,22 +244,20 @@ pub async fn get_me(
     headers: HeaderMap,
 ) -> Json<MeResponse> {
     let user = current_user(&state, &headers).await;
-    let owned_actors = if let Some(ref u) = user {
-        state
-            .repo
-            .list_actors()
-            .await
-            .unwrap_or_default()
-            .into_iter()
-            .filter(|a| a.owner_user_id.as_deref() == Some(u.id.as_str()))
-            .map(|a| OwnedActorLink {
-                handle: a.handle,
-                display_name: a.display_name,
-            })
-            .collect()
-    } else {
-        vec![]
-    };
+    let mut owned_actors = vec![];
+    let mut claimable_actors = vec![];
+    if let Some(ref u) = user {
+        for a in state.repo.list_actors().await.unwrap_or_default() {
+            if a.owner_user_id.as_deref() == Some(u.id.as_str()) {
+                owned_actors.push(OwnedActorLink { handle: a.handle, display_name: a.display_name });
+            } else if a.authorship_status == toc_core::model::AuthorshipStatus::CommunityDraft
+                && a.owner_user_id.is_none()
+                && crate::claim_access::ways_for(&a).matched(u).is_some()
+            {
+                claimable_actors.push(OwnedActorLink { handle: a.handle, display_name: a.display_name });
+            }
+        }
+    }
     let is_admin = user
         .as_ref()
         .map(crate::routes::is_admin_user)
@@ -267,6 +267,7 @@ pub async fn get_me(
         is_admin,
         user: user.map(PublicUser::from),
         owned_actors,
+        claimable_actors,
     })
 }
 
