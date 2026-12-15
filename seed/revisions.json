@@ -20307,12 +20307,12 @@
  {
   "handle": "manifund",
   "display_name": "Manifund",
-  "role_or_affiliation": "Charitable funding platform and 501(c)(3) public charity, founded in 2023. Runs public project proposals, AI safety regranting and the Sunlight Fund, and houses grantmaking.ai. Led by Austin Chen, cofounder and CEO.",
+  "role_or_affiliation": "Charitable funding platform and public charity, founded in 2023. Runs public project proposals, AI safety regranting and the Sunlight Fund.",
   "one_line_stance": "AI safety money is growing faster than anyone can allocate it, so Manifund moves it through part-time regrantors and an open, fast platform where proposals, grants and reasoning are public.",
   "summary": "Manifund says funding for AI safety is growing faster than the capacity to allocate it, and that central grantmakers see too little and scale slowly. Its answer is to delegate budgets to part-time regrantors and to run an open platform where proposals, grants and finances are public and grants move in days. In 2026 it is raising for its regranting program and launched the Sunlight Fund for fast early-stage grants. Its cofounder, Austin Chen, also argues that trust and dealflow, not only money and taste, limit how fast new funding can be deployed.",
   "bio_url": "https://manifund.org/about",
   "tag": "field-building",
-  "changelog_note": "First community-written page, built from Manifund's own published sources, December 14, 2026.",
+  "changelog_note": "First community-written page, built from Manifund's own published sources, December 14, 2026 (description line shortened).",
   "nodes": [
    {
     "local_id": "n1",
