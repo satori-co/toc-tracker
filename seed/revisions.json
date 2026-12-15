@@ -20303,5 +20303,373 @@
     "note": "Written by Benjamin Todd, not by him. His site links it as support for his belief that AI could soon be smarter than humans."
    }
   ]
+ },
+ {
+  "handle": "manifund",
+  "display_name": "Manifund",
+  "role_or_affiliation": "Charitable funding platform and 501(c)(3) public charity, founded in 2023. Runs public project proposals, AI safety regranting and the Sunlight Fund, and houses grantmaking.ai. Led by Austin Chen, cofounder and CEO.",
+  "one_line_stance": "AI safety money is growing faster than anyone can allocate it, so Manifund moves it through part-time regrantors and an open, fast platform where proposals, grants and reasoning are public.",
+  "summary": "Manifund says funding for AI safety is growing faster than the capacity to allocate it, and that central grantmakers see too little and scale slowly. Its answer is to delegate budgets to part-time regrantors and to run an open platform where proposals, grants and finances are public and grants move in days. In 2026 it is raising for its regranting program and launched the Sunlight Fund for fast early-stage grants. Its cofounder, Austin Chen, also argues that trust and dealflow, not only money and taste, limit how fast new funding can be deployed.",
+  "bio_url": "https://manifund.org/about",
+  "tag": "field-building",
+  "changelog_note": "First community-written page, built from Manifund's own published sources, December 14, 2026.",
+  "nodes": [
+   {
+    "local_id": "n1",
+    "stage": "premise",
+    "stance": "active",
+    "title": "Transformative AI is likely coming soon",
+    "description": "Manifund's Sunlight Fund says it works from the view that transformative AI is likely coming soon and that making it go well is very important. It says AI is improving rapidly, so every day a grant is delayed is a day of impact lost.",
+    "credence": "medium",
+    "is_crux": false,
+    "bet_priority": null,
+    "note": "From the Sunlight Fund launch post by Austin Chen and Caroline Ellison, which speaks for the fund (\"our new fund\"). Manifund publishes no fuller statement of its views on AI. We set credence at medium because the post says \"likely\" and offers no forecast of its own.",
+    "citations": [
+     {
+      "label": "\"Sunlight Fund: for fast AI safety grants,\" Nov 30, 2026",
+      "url": "https://www.greaterwrong.com/posts/wo4GrwfoKZqXAaFx4/sunlight-fund-for-fast-ai-safety-grants",
+      "quote": "Our grants will be made within the basic framework that transformative AI is likely coming soon, and making it go well is very important."
+     },
+     {
+      "label": "\"Sunlight Fund: for fast AI safety grants,\" Nov 30, 2026",
+      "url": "https://www.greaterwrong.com/posts/wo4GrwfoKZqXAaFx4/sunlight-fund-for-fast-ai-safety-grants",
+      "quote": "AI is improving rapidly. Every day that a grant is delayed, is one lost day of impact."
+     }
+    ],
+    "reuse_concept_id": null,
+    "topic_concept_id": null
+   },
+   {
+    "local_id": "n2",
+    "stage": "premise",
+    "stance": "active",
+    "title": "Funding is growing faster than the ability to allocate it",
+    "description": "Manifund says money for AI safety is growing fast in 2026, but the capacity to direct it to the right people and projects will struggle to keep up. It says matching donors to projects is far from solved, and that many current options are built for large players, are private and move slowly.",
+    "credence": "high",
+    "is_crux": true,
+    "bet_priority": null,
+    "note": "Stated in the 2026 regranting post (\"Mostly written by Carol, edits by Austin\") and again in the Sunlight Fund post. Both speak for Manifund. Marking this as the crux is our reading, not Manifund's.",
+    "citations": [
+     {
+      "label": "\"Regranting in 2026: now more than ever,\" Aug 5, 2026",
+      "url": "https://www.greaterwrong.com/posts/F8qBjWfAsryeTzbvY/regranting-in-2026-now-more-than-ever",
+      "quote": "The number of researchers and projects and the amount of funding in AI safety is growing massively in 2026, but it’s going to be difficult for our capacity to allocate the funding to the right researchers and projects to keep up."
+     },
+     {
+      "label": "\"Sunlight Fund: for fast AI safety grants,\" Nov 30, 2026",
+      "url": "https://www.greaterwrong.com/posts/wo4GrwfoKZqXAaFx4/sunlight-fund-for-fast-ai-safety-grants",
+      "quote": "Many people want to give money to AI safety, and many projects need money, but matching these up is far from solved."
+     }
+    ],
+    "reuse_concept_id": null,
+    "topic_concept_id": null
+   },
+   {
+    "local_id": "n3",
+    "stage": "bottleneck",
+    "stance": "active",
+    "title": "Central grantmakers see too little and scale slowly",
+    "description": "Manifund argues that any one grantmaker's view is limited by their network, location and expertise, and that growing a foundation of professional grantmakers is hard. It says such efforts get stuck on hiring, management, training or trust.",
+    "credence": "high",
+    "is_crux": false,
+    "bet_priority": null,
+    "note": "From \"The case for part-time grantmakers\" in the 2026 regranting post, which is written in Manifund's voice (\"We think it's good for a few reasons\").",
+    "citations": [
+     {
+      "label": "\"Regranting in 2026: now more than ever,\" Aug 5, 2026",
+      "url": "https://www.greaterwrong.com/posts/F8qBjWfAsryeTzbvY/regranting-in-2026-now-more-than-ever",
+      "quote": "Any given grantmaker’s field of view can only be so big: people are limited by their networks, geographic locations, and areas of expertise."
+     },
+     {
+      "label": "\"Regranting in 2026: now more than ever,\" Aug 5, 2026",
+      "url": "https://www.greaterwrong.com/posts/F8qBjWfAsryeTzbvY/regranting-in-2026-now-more-than-ever",
+      "quote": "Scaling up a foundation full of professional grantmakers is hard for the same reasons scaling orgs generally is hard. It’s easy to get bottlenecked on hiring, management, training, or trust."
+     }
+    ],
+    "reuse_concept_id": null,
+    "topic_concept_id": null
+   },
+   {
+    "local_id": "n4",
+    "stage": "bottleneck",
+    "stance": "active",
+    "title": "Trust, dealflow and hustle, not only money and taste",
+    "description": "Austin Chen names five parts every grant program needs: money, taste, dealflow, hustle and trust. He expects trust to be the bottleneck in deploying the new wave of AI safety funding, and says improving dealflow is underrated among philanthropic funders.",
+    "credence": "medium",
+    "is_crux": false,
+    "bet_priority": null,
+    "note": "Austin Chen, Manifund's cofounder and CEO, writing in the first person on the Manifund newsletter. It reads as his personal view rather than a stated Manifund strategy, so we set credence at medium. He ends by saying outsourcing dealflow and hustle is what Manifund specializes in.",
+    "citations": [
+     {
+      "label": "Austin Chen, \"Money, taste, dealflow, hustle, trust,\" July 30, 2026",
+      "url": "https://manifund.substack.com/p/money-taste-dealflow-hustle-trust",
+      "quote": "across AI safety philanthropy, I expect trust will likewise be the bottleneck to deploy this wave of funding."
+     },
+     {
+      "label": "Austin Chen, \"Money, taste, dealflow, hustle, trust,\" July 30, 2026",
+      "url": "https://manifund.substack.com/p/money-taste-dealflow-hustle-trust",
+      "quote": "“Improving dealflow” currently feels underrated among philanthropic funders."
+     }
+    ],
+    "reuse_concept_id": null,
+    "topic_concept_id": null
+   },
+   {
+    "local_id": "n5",
+    "stage": "intervention",
+    "stance": "active",
+    "title": "Give grant budgets to part-time regrantors",
+    "description": "Manifund delegates grant budgets to regrantors who are experts in their fields, and lets donors choose which regrantors to back. It argues many people's first $100,000 of grants will beat a professional grantmaker's last, and that regranting is well suited to seeding new opportunities.",
+    "credence": "high",
+    "is_crux": false,
+    "bet_priority": null,
+    "note": "From the About page and the 2026 regranting post. Manifund has run AI safety regranting every year since 2023. The post says 13 regrantors gave away $2 million in 2025, and argues that an early $143,000 regrant to Timaeus alone would more than pay back the $5.2 million regranting budget to date.",
+    "citations": [
+     {
+      "label": "Manifund About page, read Dec 14, 2026",
+      "url": "https://manifund.org/about",
+      "quote": "We delegate grant budgets to regrantors who are experts in their fields, and let donors choose the regrantors who best represent their interests."
+     },
+     {
+      "label": "\"Regranting in 2026: now more than ever,\" Aug 5, 2026",
+      "url": "https://www.greaterwrong.com/posts/F8qBjWfAsryeTzbvY/regranting-in-2026-now-more-than-ever",
+      "quote": "Many people’s first $100k of grants will beat a professional grantmaker’s last $100k."
+     },
+     {
+      "label": "\"Regranting in 2026: now more than ever,\" Aug 5, 2026",
+      "url": "https://www.greaterwrong.com/posts/F8qBjWfAsryeTzbvY/regranting-in-2026-now-more-than-ever",
+      "quote": "Regranting is particularly well suited to seeding new opportunities"
+     }
+    ],
+    "reuse_concept_id": null,
+    "topic_concept_id": null
+   },
+   {
+    "local_id": "n6",
+    "stage": "intervention",
+    "stance": "active",
+    "title": "An open, fast platform for public proposals",
+    "description": "Manifund hosts public proposals for new charitable projects, like a Kickstarter for nonprofits, so donors can fund founders directly. It says everything about Manifund is public, that it turns grants around in days, and that it automates flows with software. It also handles fiscal sponsorship and payouts for other programs, including grantmaking.ai.",
+    "credence": "high",
+    "is_crux": false,
+    "bet_priority": null,
+    "note": "From the About page. Austin Chen writes that funding projects fast has always been a core tenet of Manifund. The Funder Bulletin, published on Manifund's site, says grantmaking.ai is housed under Manifund.",
+    "citations": [
+     {
+      "label": "Manifund About page, read Dec 14, 2026",
+      "url": "https://manifund.org/about",
+      "quote": "We host public proposals for new charitable projects, acting as a Kickstarter for nonprofits. Donors can fund projects directly, or chat with their founders."
+     },
+     {
+      "label": "Manifund About page, read Dec 14, 2026",
+      "url": "https://manifund.org/about",
+      "quote": "Everything about Manifund is public: our grant proposals, evals, and finances. Even our source code and meeting notes!"
+     },
+     {
+      "label": "Manifund About page, read Dec 14, 2026",
+      "url": "https://manifund.org/about",
+      "quote": "We turn around grants in days instead of weeks, and automate flows with software, so money can move where it's needed — quickly."
+     },
+     {
+      "label": "Austin Chen, \"Find funding, fast,\" July 8, 2026",
+      "url": "https://manifund.substack.com/p/find-funding-fast",
+      "quote": "“funding projects fast” has always been a core tenet of Manifund."
+     },
+     {
+      "label": "AI Safety Funder Bulletin, Manifund entry, updated Nov 1, 2026",
+      "url": "https://manifund.org/ais-funder-bulletin",
+      "quote": "New initiative housed under Manifund, with an initial $1m funded by Anton Makiievskyi"
+     }
+    ],
+    "reuse_concept_id": null,
+    "topic_concept_id": null
+   },
+   {
+    "local_id": "n7",
+    "stage": "bet",
+    "stance": "active",
+    "title": "2026 AI safety regranting program",
+    "description": "Manifund is raising for its 2026 regranting program. With $2 million it would run a program like 2025's, with 10 to 15 regrantors starting at $100,000 each. It targets $5 million: 15 proven regrantors at $200,000 and 20 more at $50,000. It also asks lab employees to fund part of their own regranting budgets.",
+    "credence": null,
+    "is_crux": false,
+    "bet_priority": "primary",
+    "note": "From the 2026 regranting post. The About page reports $5.58 million given through regrantors to date. Calling this the primary bet is our reading. Manifund asks donors to contribute 5% to its operating budget.",
+    "citations": [
+     {
+      "label": "\"Regranting in 2026: now more than ever,\" Aug 5, 2026",
+      "url": "https://www.greaterwrong.com/posts/F8qBjWfAsryeTzbvY/regranting-in-2026-now-more-than-ever",
+      "quote": "We’d like to target $5m for a more ambitious program: say, 15 proven regrantors getting pots of $200k to start and 20 more getting a starting pot of $50k."
+     },
+     {
+      "label": "\"Regranting in 2026: now more than ever,\" Aug 5, 2026",
+      "url": "https://www.greaterwrong.com/posts/F8qBjWfAsryeTzbvY/regranting-in-2026-now-more-than-ever",
+      "quote": "This year, we’d like to ask them to fund part of their own regranting budget, while Manifund handles fiscal sponsorship and payment logistics."
+     }
+    ],
+    "reuse_concept_id": null,
+    "topic_concept_id": null
+   },
+   {
+    "local_id": "n8",
+    "stage": "bet",
+    "stance": "active",
+    "title": "Sunlight Fund: fast, public, early-stage grants",
+    "description": "Launched in November 2026, the Sunlight Fund aims to make AI safety grants within a week, with all applications, grants and reasoning public in real time. It targets early-stage projects, which it says need the money more than large organizations that existing funders already serve well.",
+    "credence": null,
+    "is_crux": false,
+    "bet_priority": "secondary",
+    "note": "From the launch post by Austin Chen and Caroline Ellison. The post says the fund raised $165,000 and made 11 grants of $10,000 in its first two weeks. Projects apply by posting a public proposal on Manifund.",
+    "citations": [
+     {
+      "label": "\"Sunlight Fund: for fast AI safety grants,\" Nov 30, 2026",
+      "url": "https://www.greaterwrong.com/posts/wo4GrwfoKZqXAaFx4/sunlight-fund-for-fast-ai-safety-grants",
+      "quote": "We intend to make grants within 1 week or less."
+     },
+     {
+      "label": "\"Sunlight Fund: for fast AI safety grants,\" Nov 30, 2026",
+      "url": "https://www.greaterwrong.com/posts/wo4GrwfoKZqXAaFx4/sunlight-fund-for-fast-ai-safety-grants",
+      "quote": "All applications, grants, and reasoning will be public in real-time, so you can see exactly what grants are being made, when, and why."
+     },
+     {
+      "label": "\"Sunlight Fund: for fast AI safety grants,\" Nov 30, 2026",
+      "url": "https://www.greaterwrong.com/posts/wo4GrwfoKZqXAaFx4/sunlight-fund-for-fast-ai-safety-grants",
+      "quote": "Projects that are just starting up need the money more than large, established orgs; and existing funders already serve large orgs well."
+     }
+    ],
+    "reuse_concept_id": null,
+    "topic_concept_id": null
+   },
+   {
+    "local_id": "n9",
+    "stage": "outcome",
+    "stance": "active",
+    "title": "Transformative AI goes well",
+    "description": "Manifund's stated aim for its AI safety grants is that transformative AI goes well. It says most grants will probably target preventing existential risk from AI, but could also cover the welfare of digital minds or making the post-transformative AI future go well. It states no more concrete end state.",
+    "credence": null,
+    "is_crux": false,
+    "bet_priority": null,
+    "note": "From the Sunlight Fund post. Material for this stage is thin: Manifund's About page describes its mission as helping charity founders find aligned donors, not as an end state for AI. We left credence blank because Manifund gives no estimate of success.",
+    "citations": [
+     {
+      "label": "\"Sunlight Fund: for fast AI safety grants,\" Nov 30, 2026",
+      "url": "https://www.greaterwrong.com/posts/wo4GrwfoKZqXAaFx4/sunlight-fund-for-fast-ai-safety-grants",
+      "quote": "Most grants will probably target preventing existential risk from AI, but could also include things like the welfare of digital minds or making the post-transformative AI future go well."
+     },
+     {
+      "label": "Manifund About page, read Dec 14, 2026",
+      "url": "https://manifund.org/about",
+      "quote": "Our open platform helps charity founders find aligned donors."
+     }
+    ],
+    "reuse_concept_id": null,
+    "topic_concept_id": null
+   }
+  ],
+  "edges": [
+   {
+    "source": "n1",
+    "target": "n2",
+    "relation": "leads_to"
+   },
+   {
+    "source": "n1",
+    "target": "n8",
+    "relation": "leads_to"
+   },
+   {
+    "source": "n2",
+    "target": "n3",
+    "relation": "leads_to"
+   },
+   {
+    "source": "n2",
+    "target": "n4",
+    "relation": "leads_to"
+   },
+   {
+    "source": "n3",
+    "target": "n5",
+    "relation": "leads_to"
+   },
+   {
+    "source": "n4",
+    "target": "n6",
+    "relation": "leads_to"
+   },
+   {
+    "source": "n5",
+    "target": "n7",
+    "relation": "leads_to"
+   },
+   {
+    "source": "n6",
+    "target": "n8",
+    "relation": "leads_to"
+   },
+   {
+    "source": "n7",
+    "target": "n9",
+    "relation": "leads_to"
+   },
+   {
+    "source": "n8",
+    "target": "n9",
+    "relation": "leads_to"
+   }
+  ],
+  "update_criteria": [
+   {
+    "target_local_id": "n5",
+    "trigger": "IF a regrantor makes good or exciting grants",
+    "timeframe": null,
+    "pivot_action": "THEN Manifund says it tops up or increases that regrantor's budget. It describes finding talented people and growing the budgets of those who grant well as the core of the model.",
+    "status": "watching",
+    "evidence_urls": [
+     "https://www.greaterwrong.com/posts/F8qBjWfAsryeTzbvY/regranting-in-2026-now-more-than-ever"
+    ]
+   },
+   {
+    "target_local_id": "n7",
+    "trigger": "IF the 2026 regranting raise reaches only about $2 million rather than the $5 million target",
+    "timeframe": "2026 program year",
+    "pivot_action": "THEN Manifund says it would run a program similar to 2025's, with 10 to 15 regrantors starting at $100,000 each, instead of the larger 35-regrantor version.",
+    "status": "watching",
+    "evidence_urls": [
+     "https://www.greaterwrong.com/posts/F8qBjWfAsryeTzbvY/regranting-in-2026-now-more-than-ever"
+    ]
+   }
+  ],
+  "references": [
+   {
+    "title": "Manifund, About",
+    "url": "https://manifund.org/about",
+    "note": "How Manifund describes itself: transparent, fast, experimental, collaborative; open fundraising, regranting and impact markets; team and related projects."
+   },
+   {
+    "title": "Caroline Ellison and Austin Chen, \"Regranting in 2026: now more than ever,\" August 5, 2026",
+    "url": "https://www.greaterwrong.com/posts/F8qBjWfAsryeTzbvY/regranting-in-2026-now-more-than-ever",
+    "note": "Manifund's case for part-time grantmakers, six early grants it counts as hits, and the 2026 fundraising targets."
+   },
+   {
+    "title": "Austin Chen and Caroline Ellison, \"Sunlight Fund: for fast AI safety grants,\" November 30, 2026",
+    "url": "https://www.greaterwrong.com/posts/wo4GrwfoKZqXAaFx4/sunlight-fund-for-fast-ai-safety-grants",
+    "note": "Launch of the Sunlight Fund and its stated ethos: fast, transparent, early-stage, AI safety."
+   },
+   {
+    "title": "Austin Chen, \"Money, taste, dealflow, hustle, trust,\" July 30, 2026",
+    "url": "https://manifund.substack.com/p/money-taste-dealflow-hustle-trust",
+    "note": "Austin Chen's five components of a good grant program, with breakdowns of ACX Grants, grantmaking.ai, Lightcone Commons and Coefficient Giving."
+   },
+   {
+    "title": "Austin Chen, \"Find funding, fast,\" July 8, 2026",
+    "url": "https://manifund.substack.com/p/find-funding-fast",
+    "note": "Four fast funding opportunities around Manifund, including grantmaking.ai and the Surplus incubator."
+   },
+   {
+    "title": "Manifund, AI Safety Funder Bulletin",
+    "url": "https://manifund.org/ais-funder-bulletin",
+    "note": "A digest of about a dozen AI safety funders, including Manifund's own entry. Last updated November 1, 2026."
+   }
+  ]
  }
 ]
