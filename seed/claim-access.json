@@ -63,6 +63,11 @@
    "5d26162c893ff52ae42d4e56541c86586e36dd60c0e539f260add67f3f95fde7"
   ]
  },
+ "dario-amodei": {
+  "email_sha256": [
+   "31206fe23582326335dade019badf96feb79f18426bad651934eae702e8a55aa"
+  ]
+ },
  "eli-lifland": {
   "email_sha256": [
    "d9691c035ca072fa9793019ffa783eddd539f84c21315bd5f1f15e03bdc4e33d"
@@ -114,6 +119,16 @@
    "50e8341fd3fe06966930abc4c92ba2ad4faf452062cc7486b31c8ad72221cf35"
   ]
  },
+ "helen-toner": {
+  "email_sha256": [
+   "f1d0c30595f9cd0ffe3e10bfbcde2af2e49340c0b862a14cec722e2b3d8b0471"
+  ]
+ },
+ "jaan-tallinn": {
+  "email_sha256": [
+   "d6cefc1cfdb08a4547e28afbbf5e78706f0c663870d39820ca3518020751bbc8"
+  ]
+ },
  "kevin-esvelt": {
   "email_sha256": [
    "ed3bec1728f4d2d3b1c6cd920548eaa27350d864bc463266784bed5ab9e721ec"
@@ -142,6 +157,15 @@
  "luke-drago-rudolf-laine": {
   "x": [
    "LRudL_"
+  ],
+  "email_sha256": [
+   "3ada27eb3979fcd1575f6ee7aac8f33efa8df45246a716e84cc194a5dfe0792c"
+  ]
+ },
+ "manifund": {
+  "email_sha256": [
+   "16fefe998a0e88806448b8349124e62c2d4917fe255725055165ceb314770dda",
+   "588a147e3077e3cabd5d0ccb739f2c168a3d186e9287811835d8d8e4d5eba2d4"
   ]
  },
  "mats-ryan-kidd": {
@@ -157,6 +181,11 @@
  "michael-dickens": {
   "email_sha256": [
    "a5de9d3556b460a5ee3eb04e02741af95e3e1879eeb4f2973376bbc2614a16a3"
+  ]
+ },
+ "miles-brundage": {
+  "email_sha256": [
+   "9b10c24432b0a4fc7159eda6e0f16b8255a18f8dedc6c173d7784c575859fce0"
   ]
  },
  "miri-nate-soares": {
@@ -206,8 +235,14 @@
    "483d1d895fcd18109ec06b3c0303a35d629a35d4246f57bfaf9e95ead590f4b1"
   ]
  },
+ "vitalik-buterin": {
+  "email_sha256": [
+   "b921c35211aac8e9058609e07b02dc66b2927adf13f2a92aff7577b8fbf733dc"
+  ]
+ },
  "yoshua-bengio": {
   "email_sha256": [
+   "351e4652c6d3e1ea343f931540fee08c180398f8fc0aa5ed3fe8912f4b7af8df",
    "3d4dc2c93681f74ace7c54a09e5d74f15329f94f8a7874cb0b9d7db8560b709b"
   ]
  }
